@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Folder Include="ExternalServices\" />
+    <Folder Include="Extensions\" />
+    <Folder Include="Seeders\" />
+    <Folder Include="Repositories\" />
+    <Folder Include="Persistence\Context\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SevenCrepee.Application\SevenCrepee.Application.csproj" />
+  </ItemGroup>
+
+</Project>

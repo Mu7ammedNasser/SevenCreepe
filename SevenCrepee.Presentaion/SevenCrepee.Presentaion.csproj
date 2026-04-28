@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Controllers\" />
+    <Folder Include="Extesions\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SevenCrepee.Application\SevenCrepee.Application.csproj" />
+    <ProjectReference Include="..\SevenCreppe.Infrastructure\SevenCreppe.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

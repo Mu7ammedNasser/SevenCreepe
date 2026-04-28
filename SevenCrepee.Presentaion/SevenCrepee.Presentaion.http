@@ -1,0 +1,6 @@
+@SevenCrepee.Presentaion_HostAddress = http://localhost:5180
+
+GET {{SevenCrepee.Presentaion_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
