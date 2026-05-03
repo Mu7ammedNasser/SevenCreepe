@@ -143,10 +143,13 @@ namespace SevenCreppe.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Carts");
                 });
@@ -310,9 +313,11 @@ namespace SevenCreppe.Infrastructure.Migrations
 
                     b.Property<string>("UserId")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Orders");
                 });
@@ -629,6 +634,15 @@ namespace SevenCreppe.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SevenCreepe.Domain.Cart", b =>
+                {
+                    b.HasOne("SevenCreppe.Infrastructure.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SevenCreepe.Domain.CartItem", b =>
                 {
                     b.HasOne("SevenCreepe.Domain.Cart", "Cart")
@@ -665,6 +679,15 @@ namespace SevenCreppe.Infrastructure.Migrations
                     b.Navigation("CartItem");
 
                     b.Navigation("Extra");
+                });
+
+            modelBuilder.Entity("SevenCreepe.Domain.Order", b =>
+                {
+                    b.HasOne("SevenCreppe.Infrastructure.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("SevenCreepe.Domain.OrderItem", b =>
