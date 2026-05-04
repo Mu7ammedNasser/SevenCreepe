@@ -23,17 +23,9 @@ namespace SevenCreppe.Infrastructure.Persistence.Context
         {
             base.OnModelCreating(builder);
 
-            builder.Entity<Cart>()
-            .HasOne<ApplicationUser>()
-            .WithMany()
-            .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
-            builder.Entity<Order>()
-                .HasOne<ApplicationUser>()
-                .WithMany()
-                .HasForeignKey(x => x.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
+
         }
     }
 }

@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace SevenCreepe.Domain
+﻿namespace SevenCreepe.Domain
 {
     public class Extra
     {
@@ -15,6 +9,8 @@ namespace SevenCreepe.Domain
         public string? DescriptionAr { get; set; }
         public int Price { get; set; }
         public bool IsActive { get; set; }
-    
+
+        public ICollection<CartItemExtra> CartItemExtras { get; set; } = new HashSet<CartItemExtra>();
+        public ICollection<OrderItemExtra> OrderItemExtras { get; set; } = new HashSet<OrderItemExtra>();
     }
 }
