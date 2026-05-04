@@ -16,15 +16,17 @@ namespace SevenCreepe.Domain.Repositories
             bool trackChanges = false,
             params Expression<Func<TEntity, object>>[] includes);
 
-        Task<TEntity?> GetByIdAsync(
-            TKey id, 
+        Task<TEntity?> GetByIdAsync(TKey id);
+
+        Task<TEntity?> GetAsync(
+            Expression<Func<TEntity, bool>> filter, 
             bool trackChanges = false,
             params Expression<Func<TEntity, object>>[] includes);
 
         Task AddAsync(TEntity entity);
         
         Task AddRangeAsync(IEnumerable<TEntity> entities);
-        Task UpdateAsync(TEntity entity);
+  
 
         Task DeleteAsync(TEntity entity);
 
