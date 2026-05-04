@@ -137,21 +137,26 @@ namespace SevenCreppe.Infrastructure.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("CouponCode")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("UserId")
                         .IsRequired()
+                        .HasMaxLength(450)
+                        .IsUnicode(true)
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
-                    b.ToTable("Carts");
+                    b.ToTable("Carts", (string)null);
                 });
 
             modelBuilder.Entity("SevenCreepe.Domain.CartItem", b =>
@@ -166,7 +171,8 @@ namespace SevenCreppe.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Note")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
@@ -186,7 +192,9 @@ namespace SevenCreppe.Infrastructure.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("CartItems");
+                    b.HasIndex("VariantId");
+
+                    b.ToTable("CartItems", (string)null);
                 });
 
             modelBuilder.Entity("SevenCreepe.Domain.CartItemExtra", b =>
@@ -215,7 +223,7 @@ namespace SevenCreppe.Infrastructure.Migrations
 
                     b.HasIndex("ExtraId");
 
-                    b.ToTable("CartItemExtras");
+                    b.ToTable("CartItemExtras", (string)null);
                 });
 
             modelBuilder.Entity("SevenCreepe.Domain.Category", b =>
@@ -227,25 +235,29 @@ namespace SevenCreppe.Infrastructure.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("DescriptionAr")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<string>("DescriptionEn")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
                     b.Property<string>("NameAr")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("NameEn")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
                 });
 
             modelBuilder.Entity("SevenCreepe.Domain.Extra", b =>
@@ -257,28 +269,36 @@ namespace SevenCreppe.Infrastructure.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("DescriptionAr")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<string>("DescriptionEn")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
                     b.Property<string>("NameAr")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.Property<string>("NameEn")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.Property<int>("Price")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Extras");
+                    b.HasIndex("NameAr");
+
+                    b.HasIndex("NameEn");
+
+                    b.ToTable("Extras", (string)null);
                 });
 
             modelBuilder.Entity("SevenCreepe.Domain.Order", b =>
@@ -313,11 +333,9 @@ namespace SevenCreppe.Infrastructure.Migrations
 
                     b.Property<string>("UserId")
                         .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("UserId");
 
                     b.ToTable("Orders");
                 });
@@ -389,7 +407,7 @@ namespace SevenCreppe.Infrastructure.Migrations
 
                     b.HasIndex("OrderItemId");
 
-                    b.ToTable("OrderItemExtras");
+                    b.ToTable("OrderItemExtras", (string)null);
                 });
 
             modelBuilder.Entity("SevenCreepe.Domain.Product", b =>
@@ -407,10 +425,12 @@ namespace SevenCreppe.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("DescriptionAr")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
 
                     b.Property<string>("DescriptionEn")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
 
                     b.Property<bool>("HasVariants")
                         .HasColumnType("bit");
@@ -420,21 +440,24 @@ namespace SevenCreppe.Infrastructure.Migrations
 
                     b.Property<string>("NameAr")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.Property<string>("NameEn")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.Property<string>("Slug")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("Products");
+                    b.ToTable("Products", (string)null);
                 });
 
             modelBuilder.Entity("SevenCreepe.Domain.ProductVariant", b =>
@@ -446,21 +469,25 @@ namespace SevenCreppe.Infrastructure.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("DescriptionAr")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<string>("DescriptionEn")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
                     b.Property<string>("NameAr")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.Property<string>("NameEn")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.Property<int>("Price")
                         .HasColumnType("int");
@@ -472,7 +499,7 @@ namespace SevenCreppe.Infrastructure.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("ProductVariants");
+                    b.ToTable("ProductVariants", (string)null);
                 });
 
             modelBuilder.Entity("SevenCreppe.Infrastructure.ApplicationRole", b =>
@@ -637,9 +664,9 @@ namespace SevenCreppe.Infrastructure.Migrations
             modelBuilder.Entity("SevenCreepe.Domain.Cart", b =>
                 {
                     b.HasOne("SevenCreppe.Infrastructure.ApplicationUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .WithOne()
+                        .HasForeignKey("SevenCreepe.Domain.Cart", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -657,9 +684,16 @@ namespace SevenCreppe.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SevenCreepe.Domain.ProductVariant", "Variant")
+                        .WithMany()
+                        .HasForeignKey("VariantId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Cart");
 
                     b.Navigation("Product");
+
+                    b.Navigation("Variant");
                 });
 
             modelBuilder.Entity("SevenCreepe.Domain.CartItemExtra", b =>
@@ -671,23 +705,14 @@ namespace SevenCreppe.Infrastructure.Migrations
                         .IsRequired();
 
                     b.HasOne("SevenCreepe.Domain.Extra", "Extra")
-                        .WithMany()
+                        .WithMany("CartItemExtras")
                         .HasForeignKey("ExtraId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("CartItem");
 
                     b.Navigation("Extra");
-                });
-
-            modelBuilder.Entity("SevenCreepe.Domain.Order", b =>
-                {
-                    b.HasOne("SevenCreppe.Infrastructure.ApplicationUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("SevenCreepe.Domain.OrderItem", b =>
@@ -718,9 +743,9 @@ namespace SevenCreppe.Infrastructure.Migrations
             modelBuilder.Entity("SevenCreepe.Domain.OrderItemExtra", b =>
                 {
                     b.HasOne("SevenCreepe.Domain.Extra", "Extra")
-                        .WithMany()
+                        .WithMany("OrderItemExtras")
                         .HasForeignKey("ExtraId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("SevenCreepe.Domain.OrderItem", "OrderItem")
@@ -739,7 +764,7 @@ namespace SevenCreppe.Infrastructure.Migrations
                     b.HasOne("SevenCreepe.Domain.Category", "Category")
                         .WithMany("Products")
                         .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Category");
@@ -769,6 +794,13 @@ namespace SevenCreppe.Infrastructure.Migrations
             modelBuilder.Entity("SevenCreepe.Domain.Category", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("SevenCreepe.Domain.Extra", b =>
+                {
+                    b.Navigation("CartItemExtras");
+
+                    b.Navigation("OrderItemExtras");
                 });
 
             modelBuilder.Entity("SevenCreepe.Domain.Order", b =>
