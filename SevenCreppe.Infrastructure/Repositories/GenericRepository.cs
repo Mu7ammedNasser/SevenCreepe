@@ -48,8 +48,13 @@ namespace SevenCreppe.Infrastructure.Repositories
             return await query.ToListAsync();
         }
 
-        public async Task<TEntity?> GetByIdAsync(
-            TKey id, 
+        public async Task<TEntity?> GetByIdAsync(TKey id)
+        {
+            return await _dbSet.FindAsync(id);
+        }
+
+        public async Task<TEntity?> GetAsync(
+            Expression<Func<TEntity, bool>> filter, 
             bool trackChanges = false,
             params Expression<Func<TEntity, object>>[] includes)
         {
@@ -63,9 +68,7 @@ namespace SevenCreppe.Infrastructure.Repositories
                 query = query.Include(include);
             }
 
-            // Using EF.Property to handle the primary key generically (assuming it's named 'Id' or matches the model)
-            // A more robust way would be to find the PK name from metadata, but 'Id' is standard.
-            return await query.FirstOrDefaultAsync(e => EF.Property<TKey>(e, "Id")!.Equals(id));
+            return await query.FirstOrDefaultAsync(filter);
         }
 
         public async Task AddAsync(TEntity entity)
@@ -78,11 +81,7 @@ namespace SevenCreppe.Infrastructure.Repositories
             await _dbSet.AddRangeAsync(entities);
         }
 
-        public Task UpdateAsync(TEntity entity)
-        {
-            _dbSet.Update(entity);
-            return Task.CompletedTask;
-        }
+     
 
         public Task DeleteAsync(TEntity entity)
         {
