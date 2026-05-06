@@ -23,13 +23,13 @@ namespace SevenCreepe.Domain.Repositories
             bool trackChanges = false,
             params Expression<Func<TEntity, object>>[] includes);
 
-        Task AddAsync(TEntity entity);
+        void Add(TEntity entity);
         
-        Task AddRangeAsync(IEnumerable<TEntity> entities);
+        void AddRange(IEnumerable<TEntity> entities);
   
 
-        Task DeleteAsync(TEntity entity);
+        void Delete(TEntity entity);
 
-        Task DeleteRangeAsync(IEnumerable<TEntity> entities);
+        void DeleteRange(IEnumerable<TEntity> entities);
     }
 }
