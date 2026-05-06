@@ -9,19 +9,27 @@ namespace SevenCreppe.Infrastructure.Services
     public class AuthService : IAuthService
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly IJwtProvider _jwtProvider;
         private readonly IValidator<ConfirmEmailDto> _confirmEmailValidator;
+        private readonly IValidator<LoginRequest> _loginValidator;
 
         public AuthService(
             UserManager<ApplicationUser> userManager,
-            IValidator<ConfirmEmailDto> confirmEmailValidator)
+            SignInManager<ApplicationUser> signInManager,
+            IJwtProvider jwtProvider,
+            IValidator<ConfirmEmailDto> confirmEmailValidator,
+            IValidator<LoginRequest> loginValidator)
         {
             _userManager = userManager;
+            _signInManager = signInManager;
+            _jwtProvider = jwtProvider;
             _confirmEmailValidator = confirmEmailValidator;
+            _loginValidator = loginValidator;
         }
 
         public async Task<GeneralResult> ConfirmEmailAsync(ConfirmEmailDto confirmEmailDto)
         {
-            // Validation
             var validationResult = await _confirmEmailValidator.ValidateAsync(confirmEmailDto);
             if (!validationResult.IsValid)
             {
@@ -42,6 +50,50 @@ namespace SevenCreppe.Infrastructure.Services
             }
 
             return GeneralResult.Failure("Email confirmation failed.");
+        }
+
+        public async Task<GeneralResult<LoginResponse>> LoginAsync(LoginRequest loginRequest)
+        {
+
+            var validationResult = await _loginValidator.ValidateAsync(loginRequest);
+            if (!validationResult.IsValid)
+            {
+                var errors = validationResult.ToDictionary().ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+                return GeneralResult<LoginResponse>.ValidationFailure(errors);
+            }
+
+
+            var user = await _userManager.FindByEmailAsync(loginRequest.Email);
+            if (user is null)
+                return GeneralResult<LoginResponse>.Failure("Invalid email or password.");
+
+            var result = await _signInManager.CheckPasswordSignInAsync(user, loginRequest.Password, lockoutOnFailure: false);
+
+            if (!result.Succeeded)
+            {
+                if (result.IsNotAllowed)
+                    return GeneralResult<LoginResponse>.Failure("Email is not confirmed.");
+
+                //if (result.IsLockedOut)
+                //    return GeneralResult<LoginResponse>.Failure("User account is locked out.");
+
+                return GeneralResult<LoginResponse>.Failure("Invalid email or password.");
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+
+    
+            var (token, expireIn) = _jwtProvider.GenerateToken(user.Id, user.FirstName , user.LastName , user.Email!, roles);
+
+            var response = new LoginResponse(
+                Id: user.Id,
+                FirstName: user.FirstName ,
+                LastName: user.LastName ,
+                Email: user.Email!,
+                Token: token,
+                ExpiresIn: expireIn);
+
+            return GeneralResult<LoginResponse>.Success(response, "Login successful.");
         }
     }
 }
