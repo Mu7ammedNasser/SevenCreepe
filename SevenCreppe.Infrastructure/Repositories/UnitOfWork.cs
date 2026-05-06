@@ -11,12 +11,17 @@ namespace SevenCreppe.Infrastructure.Repositories
         private readonly AppDbContext _context;
         private IDbContextTransaction? _transaction;
 
-        private IProductRepository? _products;
-        public IProductRepository Products => _products ??= new ProductRepository(_context);
+     
+        public IProductRepository Products { get; }
 
-        public UnitOfWork(AppDbContext context)
+
+        public ICategoryRepository Categories { get; }
+
+        public UnitOfWork(AppDbContext context, IProductRepository products, ICategoryRepository categories)
         {
             _context = context;
+            Products = products;
+            Categories = categories;
         }
 
         public async Task<int> SaveChangesAsync()

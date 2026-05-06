@@ -1,3 +1,4 @@
+using SevenCrepee.Application.Extensions;
 using SevenCrepee.Presentaion.Extensions;
 using SevenCreppe.Infrastructure.Extensions;
 
@@ -12,6 +13,7 @@ builder.Services.AddControllers();
 
 
 builder.Services.AddInfrastructure(builder.Configuration)
+                .AddApplication()
                 .AddPresentaion();
 
 

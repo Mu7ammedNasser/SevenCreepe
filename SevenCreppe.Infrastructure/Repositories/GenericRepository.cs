@@ -71,28 +71,26 @@ namespace SevenCreppe.Infrastructure.Repositories
             return await query.FirstOrDefaultAsync(filter);
         }
 
-        public async Task AddAsync(TEntity entity)
+        public void Add(TEntity entity)
         {
-            await _dbSet.AddAsync(entity);
+            _dbSet.Add(entity);
         }
 
-        public async Task AddRangeAsync(IEnumerable<TEntity> entities)
+        public void AddRange(IEnumerable<TEntity> entities)
         {
-            await _dbSet.AddRangeAsync(entities);
+            _dbSet.AddRange(entities);
         }
 
      
 
-        public Task DeleteAsync(TEntity entity)
+        public void Delete(TEntity entity)
         {
             _dbSet.Remove(entity);
-            return Task.CompletedTask;
         }
 
-        public Task DeleteRangeAsync(IEnumerable<TEntity> entities)
+        public void DeleteRange(IEnumerable<TEntity> entities)
         {
             _dbSet.RemoveRange(entities);
-            return Task.CompletedTask;
         }
     }
 }
