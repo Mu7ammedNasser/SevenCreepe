@@ -1,6 +1,6 @@
-using SevenCrepee.Application.Extensions;
 using SevenCrepee.Presentaion.Extensions;
 using SevenCreppe.Infrastructure.Extensions;
+using SevenCrepee.Application.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,13 +10,9 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 //builder.Services.AddOpenApi();
 
-
-
 builder.Services.AddInfrastructure(builder.Configuration)
                 .AddApplication()
                 .AddPresentaion();
-
-
 
 var app = builder.Build();
 
