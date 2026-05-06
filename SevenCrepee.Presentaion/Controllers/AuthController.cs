@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using SevenCrepee.Application.Abstraction;
 using SevenCrepee.Application.DTOs;
-using System.Threading.Tasks;
 
 namespace SevenCrepee.Presentaion.Controllers
 {
@@ -20,7 +19,20 @@ namespace SevenCrepee.Presentaion.Controllers
         public async Task<IActionResult> ConfirmEmail([FromQuery] ConfirmEmailDto confirmEmailDto)
         {
             var result = await _authService.ConfirmEmailAsync(confirmEmailDto);
-            
+
+            if (result.IsSuccess)
+            {
+                return Ok(result);
+            }
+
+            return BadRequest(result);
+        }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> Login(LoginRequest loginRequest)
+        {
+            var result = await _authService.LoginAsync(loginRequest);
+
             if (result.IsSuccess)
             {
                 return Ok(result);
