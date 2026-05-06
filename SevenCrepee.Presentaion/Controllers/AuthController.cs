@@ -1,0 +1,32 @@
+using Microsoft.AspNetCore.Mvc;
+using SevenCrepee.Application.Abstraction;
+using SevenCrepee.Application.DTOs;
+using System.Threading.Tasks;
+
+namespace SevenCrepee.Presentaion.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class AuthController : ControllerBase
+    {
+        private readonly IAuthService _authService;
+
+        public AuthController(IAuthService authService)
+        {
+            _authService = authService;
+        }
+
+        [HttpGet("confirm-email")]
+        public async Task<IActionResult> ConfirmEmail([FromQuery] ConfirmEmailDto confirmEmailDto)
+        {
+            var result = await _authService.ConfirmEmailAsync(confirmEmailDto);
+            
+            if (result.IsSuccess)
+            {
+                return Ok(result);
+            }
+
+            return BadRequest(result);
+        }
+    }
+}

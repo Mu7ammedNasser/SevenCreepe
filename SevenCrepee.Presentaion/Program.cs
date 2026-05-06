@@ -1,5 +1,6 @@
 using SevenCrepee.Presentaion.Extensions;
 using SevenCreppe.Infrastructure.Extensions;
+using SevenCrepee.Application.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +13,8 @@ builder.Services.AddControllers();
 
 
 builder.Services.AddInfrastructure(builder.Configuration)
-                .AddPresentaion();
+                .AddPresentaion()
+                .AddApplication();
 
 
 
