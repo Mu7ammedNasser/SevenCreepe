@@ -3,9 +3,6 @@ using Microsoft.AspNetCore.Identity;
 using SevenCrepee.Application;
 using SevenCrepee.Application.Abstraction;
 using SevenCrepee.Application.DTOs;
-using SevenCreppe.Infrastructure.Identity;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace SevenCreppe.Infrastructure.Services
 {
