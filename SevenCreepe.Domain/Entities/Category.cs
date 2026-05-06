@@ -14,7 +14,7 @@ namespace SevenCreepe.Domain
         public string? DescriptionEn { get; set; }
         public string NameAr { get; set; } = string.Empty;
         public string? DescriptionAr { get; set; }
-        public bool IsActive { get; set; }
+        public bool IsActive { get; set; }=true;
 
         // relations
         public ICollection<Product> Products { get; set; } = new HashSet<Product>();

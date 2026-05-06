@@ -5,8 +5,8 @@ namespace SevenCreepe.Domain.Repositories
 {
     public interface IUnitOfWork : IAsyncDisposable
     {
-        IProductRepository Products { get; }
-    
+       public IProductRepository Products { get; }
+       public ICategoryRepository Categories { get; }
 
         Task<int> SaveChangesAsync();
 
