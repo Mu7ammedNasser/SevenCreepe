@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using SevenCrepee.Application;
 using SevenCrepee.Application.Abstraction;
 using SevenCrepee.Application.DTOs;
 
@@ -40,5 +41,13 @@ namespace SevenCrepee.Presentaion.Controllers
 
             return BadRequest(result);
         }
+
+        [HttpPost("register")]
+        public async Task<IActionResult> Register(RegisterRequest registerRequest)
+        {
+            var result = await _authService.RegisterAsync(registerRequest);
+            return result.IsSuccess ? Ok(result) : BadRequest(result);
+        }
     }
 }
+

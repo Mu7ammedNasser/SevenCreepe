@@ -7,5 +7,7 @@ namespace SevenCrepee.Application.Abstraction
     {
         Task<GeneralResult> ConfirmEmailAsync(ConfirmEmailDto confirmEmailDto);
         Task<GeneralResult<LoginResponse>> LoginAsync(LoginRequest loginRequest);
+
+        Task<GeneralResult<RegisterResponse>> RegisterAsync(RegisterRequest registerRequest);
     }
 }

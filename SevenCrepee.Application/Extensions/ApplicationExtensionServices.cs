@@ -20,6 +20,8 @@ namespace SevenCrepee.Application.Extensions
             services.AddScoped<IValidator<ConfirmEmailDto>, ConfirmEmailValidator>();
             services.AddScoped<IValidator<LoginRequest>, LoginRequestValidator>();
 
+            services.AddScoped<IValidator<RegisterRequest>, RegisterRequestValidator>();
+
             // Register services
             services.AddScoped<ICategoryService, CategoryService>();
 
