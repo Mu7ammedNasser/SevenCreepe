@@ -7,12 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Abstraction\" />
-    <Folder Include="DTOs\" />
     <Folder Include="MappingConfigurations\" />
     <Folder Include="Extensions\" />
     <Folder Include="Servises\" />
-    <Folder Include="Validators\" />
   </ItemGroup>
 
   <ItemGroup>

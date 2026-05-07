@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 using SevenCrepee.Application;
 using SevenCrepee.Application.Abstraction;
 using SevenCrepee.Application.DTOs;
@@ -13,19 +14,30 @@ namespace SevenCreppe.Infrastructure.Services
         private readonly IJwtProvider _jwtProvider;
         private readonly IValidator<ConfirmEmailDto> _confirmEmailValidator;
         private readonly IValidator<LoginRequest> _loginValidator;
+        private readonly IValidator<RegisterRequest> _registerValidator;
+        private readonly IEmailSender _emailSender;
+        private readonly IConfiguration _configuration;
 
         public AuthService(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             IJwtProvider jwtProvider,
             IValidator<ConfirmEmailDto> confirmEmailValidator,
-            IValidator<LoginRequest> loginValidator)
+            IValidator<LoginRequest> loginValidator,
+            IValidator<RegisterRequest> registerValidator,
+            IEmailSender emailSender,
+            IConfiguration configuration
+            )
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _jwtProvider = jwtProvider;
             _confirmEmailValidator = confirmEmailValidator;
             _loginValidator = loginValidator;
+            _registerValidator = registerValidator;
+            _emailSender = emailSender;
+            _configuration = configuration;
+
         }
 
         public async Task<GeneralResult> ConfirmEmailAsync(ConfirmEmailDto confirmEmailDto)
@@ -82,18 +94,76 @@ namespace SevenCreppe.Infrastructure.Services
 
             var roles = await _userManager.GetRolesAsync(user);
 
-    
-            var (token, expireIn) = _jwtProvider.GenerateToken(user.Id, user.FirstName , user.LastName , user.Email!, roles);
+
+            var (token, expireIn) = _jwtProvider.GenerateToken(user.Id, user.FirstName, user.LastName, user.Email!, roles);
 
             var response = new LoginResponse(
                 Id: user.Id,
-                FirstName: user.FirstName ,
-                LastName: user.LastName ,
+                FirstName: user.FirstName,
+                LastName: user.LastName,
                 Email: user.Email!,
                 Token: token,
                 ExpiresIn: expireIn);
 
             return GeneralResult<LoginResponse>.Success(response, "Login successful.");
+        }
+
+        public async Task<GeneralResult<RegisterResponse>> RegisterAsync(RegisterRequest registerRequest)
+        {
+            var validationResult = await _registerValidator.ValidateAsync(registerRequest);
+
+            if (!validationResult.IsValid)
+            {
+                var errors = validationResult.ToDictionary().ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+                return GeneralResult<RegisterResponse>.ValidationFailure(errors);
+            }
+
+            var existingUser = await _userManager.FindByEmailAsync(registerRequest.Email);
+            if (existingUser != null)
+            {
+                return GeneralResult<RegisterResponse>.Failure("Email is already registered.");
+            }
+
+            var user = new ApplicationUser
+            {
+                UserName = registerRequest.Email,
+                Email = registerRequest.Email,
+                FirstName = registerRequest.FirstName,
+                LastName = registerRequest.LastName
+            };
+            var createResult = await _userManager.CreateAsync(user, registerRequest.Password);
+
+            if (!createResult.Succeeded)
+            {
+                var message = string.Join(", ", createResult.Errors.Select(e => e.Description));
+                return GeneralResult<RegisterResponse>.Failure($"User registration failed: {message}");
+            }
+
+            var token  = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            var baseUrl = _configuration["App:BaseUrl"]; 
+            var confirmationLink =
+                $"{baseUrl}/api/auth/confirm-email?UserId={Uri.EscapeDataString(user.Id)}&Token={Uri.EscapeDataString(token)}";
+
+
+            await _emailSender.SendAsync(
+                user.Email!,
+                "Confirm your email",
+                $"""
+                <p>Hello {user.FirstName},</p>
+                <p>Please confirm your email by clicking this link:</p>
+                <p><a href="{confirmationLink}">Confirm Email</a></p>
+                """);
+
+            var response = new RegisterResponse(
+                Id: user.Id,
+                FirstName: user.FirstName,
+                LastName: user.LastName,
+                Email: user.Email!
+                );
+
+            return GeneralResult<RegisterResponse>.Success(response, "User registered successfully.");
+
+
         }
     }
 }

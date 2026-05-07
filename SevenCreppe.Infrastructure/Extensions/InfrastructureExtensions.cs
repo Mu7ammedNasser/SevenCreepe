@@ -6,8 +6,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using SevenCreepe.Domain.Repositories;
 using SevenCrepee.Application.Abstraction;
-using SevenCrepee.Application.Options;
+using SevenCrepee.Infrastructure.Options;
+using SevenCrepee.Infrastructure.Services;
 using SevenCreppe.Infrastructure.Authentication;
+using SevenCreppe.Infrastructure.Options;
 using SevenCreppe.Infrastructure.Persistence.Context;
 using SevenCreppe.Infrastructure.Repositories;
 using SevenCreppe.Infrastructure.Services;
@@ -28,7 +30,10 @@ namespace SevenCreppe.Infrastructure.Extensions
             services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
 
-            services.AddIdentity<ApplicationUser, ApplicationRole>()
+            services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
+            {
+                options.SignIn.RequireConfirmedEmail = true;
+            })
                 .AddEntityFrameworkStores<AppDbContext>()
                 .AddDefaultTokenProviders();
 
@@ -54,6 +59,10 @@ namespace SevenCreppe.Infrastructure.Extensions
                     ValidateLifetime = true
                 };
             });
+
+            // Configure SendGrid
+            services.Configure<SendGridOptions>(configuration.GetSection(SendGridOptions.SectionName));
+            services.AddTransient<IEmailSender, SendGridEmailSender>();
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped<IProductRepository, ProductRepository>();
