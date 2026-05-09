@@ -7,6 +7,11 @@ namespace SevenCreepe.Domain.Repositories
     {
        public IProductRepository Products { get; }
        public ICategoryRepository Categories { get; }
+       public IOrderRepository Orders { get; }
+       public ICartRepository Carts { get; }
+       public IOrderItemRepository OrderItems { get; }
+       public IOrderItemExtraRepository OrderItemExtras { get; }
+       public IAreaRepository Areas { get; }
 
         Task<int> SaveChangesAsync();
 

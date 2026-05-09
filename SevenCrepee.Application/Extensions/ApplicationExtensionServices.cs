@@ -21,9 +21,16 @@ namespace SevenCrepee.Application.Extensions
             services.AddScoped<IValidator<LoginRequest>, LoginRequestValidator>();
 
             services.AddScoped<IValidator<RegisterRequest>, RegisterRequestValidator>();
+            services.AddScoped<IValidator<CreateAreaDto>, CreateAreaValidator>();
+            services.AddScoped<IValidator<UpdateAreaDto>, UpdateAreaValidator>();
+            services.AddScoped<IValidator<PlaceOrderDto>, PlaceOrderValidator>();
 
             // Register services
             services.AddScoped<ICategoryService, CategoryService>();
+            services.AddScoped<IOrderService, OrderService>();
+            services.AddScoped<IAreaService, AreaService>();
+            services.AddScoped<IOrderPricingService, OrderPricingService>();
+            services.AddScoped<IOrderMappingService, OrderMappingService>();
 
             // Mapster configuration
             var config = TypeAdapterConfig.GlobalSettings;
