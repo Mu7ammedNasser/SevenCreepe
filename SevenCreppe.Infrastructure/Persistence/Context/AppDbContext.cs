@@ -18,6 +18,7 @@ namespace SevenCreppe.Infrastructure.Persistence.Context
         public DbSet<Order> Orders => Set<Order>();
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
         public DbSet<OrderItemExtra> OrderItemExtras => Set<OrderItemExtra>();
+        public DbSet<Area> Areas => Set<Area>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

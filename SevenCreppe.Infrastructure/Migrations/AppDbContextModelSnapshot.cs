@@ -128,6 +128,200 @@ namespace SevenCreppe.Infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("SevenCreepe.Domain.Area", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal>("ShippingPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Areas", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsActive = true,
+                            Name = "مترو سيتي",
+                            ShippingPrice = 10m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            IsActive = true,
+                            Name = "شارع الانصاري والمستقبل",
+                            ShippingPrice = 15m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            IsActive = true,
+                            Name = "شارع مكة",
+                            ShippingPrice = 25m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            IsActive = true,
+                            Name = "تقسيم شمال سيناء",
+                            ShippingPrice = 25m
+                        },
+                        new
+                        {
+                            Id = 5,
+                            IsActive = true,
+                            Name = "الشطر السادس والشطر السابع والشطر التامن والشطرالعاشر",
+                            ShippingPrice = 30m
+                        },
+                        new
+                        {
+                            Id = 6,
+                            IsActive = true,
+                            Name = "المعراج العلوي",
+                            ShippingPrice = 30m
+                        },
+                        new
+                        {
+                            Id = 7,
+                            IsActive = true,
+                            Name = "المعراج السفلي",
+                            ShippingPrice = 35m
+                        },
+                        new
+                        {
+                            Id = 8,
+                            IsActive = true,
+                            Name = "بيتشو",
+                            ShippingPrice = 35m
+                        },
+                        new
+                        {
+                            Id = 9,
+                            IsActive = true,
+                            Name = "تيجان",
+                            ShippingPrice = 35m
+                        },
+                        new
+                        {
+                            Id = 10,
+                            IsActive = true,
+                            Name = "بفاريا",
+                            ShippingPrice = 40m
+                        },
+                        new
+                        {
+                            Id = 11,
+                            IsActive = true,
+                            Name = "تبارك",
+                            ShippingPrice = 40m
+                        },
+                        new
+                        {
+                            Id = 12,
+                            IsActive = true,
+                            Name = "نادي وادي دجله",
+                            ShippingPrice = 30m
+                        },
+                        new
+                        {
+                            Id = 13,
+                            IsActive = true,
+                            Name = "شارع الزهراء الرائيسي",
+                            ShippingPrice = 30m
+                        },
+                        new
+                        {
+                            Id = 14,
+                            IsActive = true,
+                            Name = "شارع الجزاير",
+                            ShippingPrice = 45m
+                        },
+                        new
+                        {
+                            Id = 15,
+                            IsActive = true,
+                            Name = "صقر",
+                            ShippingPrice = 45m
+                        },
+                        new
+                        {
+                            Id = 16,
+                            IsActive = true,
+                            Name = "دجله",
+                            ShippingPrice = 40m
+                        },
+                        new
+                        {
+                            Id = 17,
+                            IsActive = true,
+                            Name = "نيركو",
+                            ShippingPrice = 35m
+                        },
+                        new
+                        {
+                            Id = 18,
+                            IsActive = true,
+                            Name = "سكنات المعادي",
+                            ShippingPrice = 40m
+                        },
+                        new
+                        {
+                            Id = 19,
+                            IsActive = true,
+                            Name = "السعادة",
+                            ShippingPrice = 35m
+                        },
+                        new
+                        {
+                            Id = 20,
+                            IsActive = true,
+                            Name = "جراند سيتي",
+                            ShippingPrice = 35m
+                        },
+                        new
+                        {
+                            Id = 21,
+                            IsActive = true,
+                            Name = "اشجار دارنا",
+                            ShippingPrice = 35m
+                        },
+                        new
+                        {
+                            Id = 22,
+                            IsActive = true,
+                            Name = "شارع النصر",
+                            ShippingPrice = 40m
+                        },
+                        new
+                        {
+                            Id = 23,
+                            IsActive = true,
+                            Name = "الاسلكي",
+                            ShippingPrice = 40m
+                        },
+                        new
+                        {
+                            Id = 24,
+                            IsActive = true,
+                            Name = "امداد الامل",
+                            ShippingPrice = 35m
+                        });
+                });
+
             modelBuilder.Entity("SevenCreepe.Domain.Cart", b =>
                 {
                     b.Property<int>("Id")
@@ -309,23 +503,40 @@ namespace SevenCreppe.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("PaymentMethod")
+                    b.Property<int>("AreaId")
                         .HasColumnType("int");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PaymentStatus")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<decimal>("ShippingFee")
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("ShippingAddress")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal>("ShippingPrice")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Subtotal")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal>("Tax")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("TotalAmount")
@@ -337,7 +548,9 @@ namespace SevenCreppe.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Orders");
+                    b.HasIndex("AreaId");
+
+                    b.ToTable("Orders", (string)null);
                 });
 
             modelBuilder.Entity("SevenCreepe.Domain.OrderItem", b =>
@@ -715,6 +928,17 @@ namespace SevenCreppe.Infrastructure.Migrations
                     b.Navigation("Extra");
                 });
 
+            modelBuilder.Entity("SevenCreepe.Domain.Order", b =>
+                {
+                    b.HasOne("SevenCreepe.Domain.Area", "Area")
+                        .WithMany("Orders")
+                        .HasForeignKey("AreaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Area");
+                });
+
             modelBuilder.Entity("SevenCreepe.Domain.OrderItem", b =>
                 {
                     b.HasOne("SevenCreepe.Domain.Order", "Order")
@@ -779,6 +1003,11 @@ namespace SevenCreppe.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("SevenCreepe.Domain.Area", b =>
+                {
+                    b.Navigation("Orders");
                 });
 
             modelBuilder.Entity("SevenCreepe.Domain.Cart", b =>
