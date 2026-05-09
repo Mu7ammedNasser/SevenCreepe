@@ -30,7 +30,7 @@ namespace SevenCrepee.Application
    
     public sealed class GeneralResult<T> : GeneralResult
     {
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public T? Data { get; init; }
 
         private GeneralResult() { }
