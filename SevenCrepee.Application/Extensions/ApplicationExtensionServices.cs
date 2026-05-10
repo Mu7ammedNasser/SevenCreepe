@@ -1,6 +1,7 @@
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using Mapster;
+using MapsterMapper;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 using SevenCrepee.Application.Abstraction;
@@ -24,6 +25,10 @@ namespace SevenCrepee.Application.Extensions
             services.AddScoped<IValidator<CreateAreaDto>, CreateAreaValidator>();
             services.AddScoped<IValidator<UpdateAreaDto>, UpdateAreaValidator>();
             services.AddScoped<IValidator<PlaceOrderDto>, PlaceOrderValidator>();
+            services.AddScoped<IValidator<CreateProductDto>, CreateProductValidator>();
+            services.AddScoped<IValidator<UpdateProductDto>, UpdateProductValidator>();
+            services.AddScoped<IValidator<CreateProductVariantDto>, CreateProductVariantValidator>();
+            services.AddScoped<IValidator<UpdateProductVariantDto>, UpdateProductVariantValidator>();
 
             // Register services
             services.AddScoped<ICategoryService, CategoryService>();
@@ -31,10 +36,13 @@ namespace SevenCrepee.Application.Extensions
             services.AddScoped<IAreaService, AreaService>();
             services.AddScoped<IOrderPricingService, OrderPricingService>();
             services.AddScoped<IOrderMappingService, OrderMappingService>();
+            services.AddScoped<IProductService, ProductService>();
 
             // Mapster configuration
             var config = TypeAdapterConfig.GlobalSettings;
             config.Scan(Assembly.GetExecutingAssembly());
+            services.AddSingleton(config);
+            services.AddScoped<IMapper, ServiceMapper>();
 
             return services;
         }

@@ -7,9 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="MappingConfigurations\" />
     <Folder Include="Extensions\" />
-    <Folder Include="Servises\" />
   </ItemGroup>
 
   <ItemGroup>

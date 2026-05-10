@@ -8,14 +8,13 @@ namespace SevenCreepe.Domain.Repositories
 {
     public interface IGenericRepository<TEntity, TKey>
     {
-
         Task<IEnumerable<TEntity>> GetAllAsync(
             Expression<Func<TEntity, bool>>? filter = null,
             string? sortBy = null,
             bool isDescending = false,
             bool trackChanges = false,
             params Expression<Func<TEntity, object>>[] includes);
-
+       
         Task<TEntity?> GetByIdAsync(TKey id);
 
         Task<TEntity?> GetAsync(
@@ -24,12 +23,8 @@ namespace SevenCreepe.Domain.Repositories
             params Expression<Func<TEntity, object>>[] includes);
 
         void Add(TEntity entity);
-        
         void AddRange(IEnumerable<TEntity> entities);
-  
-
         void Delete(TEntity entity);
-
         void DeleteRange(IEnumerable<TEntity> entities);
     }
 }
