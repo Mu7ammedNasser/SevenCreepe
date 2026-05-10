@@ -13,8 +13,6 @@ namespace SevenCreppe.Infrastructure.Repositories
 
      
         public IProductRepository Products { get; }
-
-
         public ICategoryRepository Categories { get; }
         public IOrderRepository Orders { get; }
         public ICartRepository Carts { get; }
@@ -22,7 +20,10 @@ namespace SevenCreppe.Infrastructure.Repositories
         public IOrderItemExtraRepository OrderItemExtras { get; }
         public IAreaRepository Areas { get; }
 
-        public UnitOfWork(AppDbContext context, IProductRepository products, ICategoryRepository categories, IOrderRepository orders, ICartRepository carts, IOrderItemRepository orderItems, IOrderItemExtraRepository orderItemExtras, IAreaRepository areas)
+        public IProductVariantRepository ProductVariants { get; }
+
+
+        public UnitOfWork(AppDbContext context, IProductRepository products, ICategoryRepository categories, IOrderRepository orders, ICartRepository carts, IOrderItemRepository orderItems, IOrderItemExtraRepository orderItemExtras, IAreaRepository areas , IProductVariantRepository productVariants  )
         {
             _context = context;
             Products = products;
@@ -32,6 +33,7 @@ namespace SevenCreppe.Infrastructure.Repositories
             OrderItems = orderItems;
             OrderItemExtras = orderItemExtras;
             Areas = areas;
+            ProductVariants = productVariants;
         }
 
         public async Task<int> SaveChangesAsync()
