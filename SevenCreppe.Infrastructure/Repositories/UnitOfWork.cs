@@ -1,8 +1,7 @@
 using Microsoft.EntityFrameworkCore.Storage;
+using SevenCreepe.Domain;
 using SevenCreepe.Domain.Repositories;
 using SevenCreppe.Infrastructure.Persistence.Context;
-using System;
-using System.Threading.Tasks;
 
 namespace SevenCreppe.Infrastructure.Repositories
 {
@@ -11,25 +10,41 @@ namespace SevenCreppe.Infrastructure.Repositories
         private readonly AppDbContext _context;
         private IDbContextTransaction? _transaction;
 
-     
         public IProductRepository Products { get; }
         public ICategoryRepository Categories { get; }
         public IOrderRepository Orders { get; }
         public ICartRepository Carts { get; }
+
         public IOrderItemRepository OrderItems { get; }
         public IOrderItemExtraRepository OrderItemExtras { get; }
         public IAreaRepository Areas { get; }
 
         public IProductVariantRepository ProductVariants { get; }
 
+        public ICartItemRepository CartItems { get; }
 
-        public UnitOfWork(AppDbContext context, IProductRepository products, ICategoryRepository categories, IOrderRepository orders, ICartRepository carts, IOrderItemRepository orderItems, IOrderItemExtraRepository orderItemExtras, IAreaRepository areas , IProductVariantRepository productVariants  )
+        public IExtraRepository Extras { get; }
+
+
+        public UnitOfWork(AppDbContext context,
+            IProductRepository products,
+            ICategoryRepository categories,
+            IOrderRepository orders,
+            ICartRepository carts,
+            IOrderItemRepository orderItems,
+            IOrderItemExtraRepository orderItemExtras,
+            IAreaRepository areas,
+            IProductVariantRepository productVariants,
+            ICartItemRepository cartItems,
+            IExtraRepository extras)
         {
             _context = context;
             Products = products;
             Categories = categories;
             Orders = orders;
             Carts = carts;
+            CartItems = cartItems;
+            Extras = extras;
             OrderItems = orderItems;
             OrderItemExtras = orderItemExtras;
             Areas = areas;

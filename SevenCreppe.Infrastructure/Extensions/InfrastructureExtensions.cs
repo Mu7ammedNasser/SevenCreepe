@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using SevenCreepe.Domain;
 using SevenCreepe.Domain.Repositories;
 using SevenCrepee.Application.Abstraction;
 using SevenCrepee.Application.Servises;
@@ -71,6 +72,8 @@ namespace SevenCreppe.Infrastructure.Extensions
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IAreaRepository, AreaRepository>();
             services.AddScoped<ICartRepository, CartRepository>();
+            services.AddScoped<ICartItemRepository, CartItemRepository>();
+            services.AddScoped<IExtraRepository, ExtraRepository>();
             services.AddScoped<IOrderItemRepository, OrderItemRepository>();
             services.AddScoped<IOrderItemExtraRepository, OrderItemExtraRepository>();
             services.AddScoped<IProductVariantRepository, ProductVariantRepository>();
