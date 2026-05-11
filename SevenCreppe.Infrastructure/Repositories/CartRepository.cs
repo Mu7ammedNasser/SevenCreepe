@@ -1,9 +1,7 @@
+using Microsoft.EntityFrameworkCore;
 using SevenCreepe.Domain;
 using SevenCreepe.Domain.Repositories;
 using SevenCreppe.Infrastructure.Persistence.Context;
-using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using System.Linq;
 
 namespace SevenCreppe.Infrastructure.Repositories
 {
