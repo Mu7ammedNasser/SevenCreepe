@@ -1,5 +1,3 @@
-using System;
-using System.Threading.Tasks;
 using SevenCreepe.Domain;
 using SevenCreepe.Domain.Repositories;
 using SevenCrepee.Application.Abstraction;
@@ -24,42 +22,38 @@ namespace SevenCrepee.Application.Servises
             _mappingService = mappingService;
         }
 
-    
+
         public async Task<GeneralResult<int>> PlaceOrderAsync(PlaceOrderDto dto)
         {
             try
             {
                 await _unitOfWork.BeginTransactionAsync();
 
-                // 1-Validate Cart 
                 var cart = await _unitOfWork.Carts.GetCartWithItemsAsync(dto.UserId);
 
                 if (cart is null || cart.CartItems.Count == 0)
                     return await FailAndRollbackAsync("Cart is empty or not found.");
 
-                // 1.5-Validate Area
                 var area = await _unitOfWork.Areas.GetByIdAsync(dto.AreaId);
                 if (area == null || !area.IsActive)
                     return await FailAndRollbackAsync("Selected delivery area is invalid or inactive.");
 
-                // 2-Calculate Pricing
+
                 var (subtotal, totalAmount) =
                     _pricingService.CalculateOrderTotals(cart.CartItems, area.ShippingPrice);
 
-                // 3-Create Order
                 var order = BuildOrder(dto, subtotal, area.ShippingPrice, totalAmount);
 
                 _unitOfWork.Orders.Add(order);
-                await _unitOfWork.SaveChangesAsync(); // Generates order.Id
+                await _unitOfWork.SaveChangesAsync();
 
-                // 4-Map CartItems  TO OrderItems 
                 var orderItems = _mappingService.MapCartItemsToOrderItems(
                     cart.CartItems, order.Id, dto.UserId);
 
                 _unitOfWork.OrderItems.AddRange(orderItems);
-                await _unitOfWork.SaveChangesAsync(); // Generates orderItem.Id(s)
+                await _unitOfWork.SaveChangesAsync();
 
-                // 5-Map CartItemExtras TO OrderItemExtras 
+
                 var orderItemExtras = _mappingService.MapCartItemExtrasToOrderItemExtras(
                     cart.CartItems, orderItems);
 
@@ -73,7 +67,8 @@ namespace SevenCrepee.Application.Servises
                 // if (!paymentResult.IsSuccess) return await FailAndRollbackAsync(paymentResult.Message);
 
                 // 7-Clear Cart
-                //_unitOfWork.Carts.Delete(cart);
+                //_unitOfWork.Carts.Delete(cart);  
+                // After Payment is successful
 
                 await _unitOfWork.CommitTransactionAsync();
 
