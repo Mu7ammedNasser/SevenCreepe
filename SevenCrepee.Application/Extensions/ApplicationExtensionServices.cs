@@ -29,6 +29,8 @@ namespace SevenCrepee.Application.Extensions
             services.AddScoped<IValidator<UpdateProductDto>, UpdateProductValidator>();
             services.AddScoped<IValidator<CreateProductVariantDto>, CreateProductVariantValidator>();
             services.AddScoped<IValidator<UpdateProductVariantDto>, UpdateProductVariantValidator>();
+            services.AddScoped<IValidator<AddToCartRequest>, AddToCartRequestValidator>();
+            services.AddScoped<IValidator<UpdateCartItemRequest>, UpdateCartItemRequestValidator>();
 
             // Register services
             services.AddScoped<ICategoryService, CategoryService>();
