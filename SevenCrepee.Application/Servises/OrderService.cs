@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using SevenCreepe.Domain;
 using SevenCreepe.Domain.Repositories;
 using SevenCrepee.Application.Abstraction;
@@ -13,15 +14,19 @@ namespace SevenCrepee.Application.Servises
         private readonly IOrderPricingService _pricingService;
         private readonly IOrderMappingService _mappingService;
         private readonly IKashierPaymentService _paymentService;
+        private readonly ILogger<OrderService> _logger;
         public OrderService(
             IUnitOfWork unitOfWork,
             IOrderPricingService pricingService,
             IOrderMappingService mappingService,
-            IKashierPaymentService paymentService)
+            IKashierPaymentService paymentService,
+            ILogger<OrderService> logger)
         {
             _unitOfWork = unitOfWork;
             _pricingService = pricingService;
             _mappingService = mappingService;
+            _paymentService = paymentService;
+            _logger = logger;
         }
 
 
@@ -63,17 +68,21 @@ namespace SevenCrepee.Application.Servises
                 {
                     _unitOfWork.OrderItemExtras.AddRange(orderItemExtras);
                 }
+                await _unitOfWork.SaveChangesAsync();
 
                 var paymentResult = await _paymentService.ChargeAsync(dto.UserId, totalAmount);
                 if (!paymentResult.IsSuccess)
                     return await FailAndRollbackAsync(paymentResult.Message);
 
+
+
                 await _unitOfWork.CommitTransactionAsync();
 
                 return GeneralResult<int>.Success(order.Id, "Order placed successfully.");
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Failed to place order for user {UserId}.", dto.UserId);
                 await _unitOfWork.RollbackTransactionAsync();
                 return GeneralResult<int>.Failure("An unexpected error occurred while placing the order.");
             }
