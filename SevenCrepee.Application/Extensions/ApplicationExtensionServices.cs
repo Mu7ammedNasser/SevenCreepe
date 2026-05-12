@@ -31,6 +31,8 @@ namespace SevenCrepee.Application.Extensions
             services.AddScoped<IValidator<UpdateProductVariantDto>, UpdateProductVariantValidator>();
             services.AddScoped<IValidator<AddToCartRequest>, AddToCartRequestValidator>();
             services.AddScoped<IValidator<UpdateCartItemRequest>, UpdateCartItemRequestValidator>();
+            services.AddScoped<IValidator<CreateExtraDto>, CreateExtraValidator>();
+            services.AddScoped<IValidator<UpdateExtraDto>, UpdateExtraValidator>();
 
             // Register services
             services.AddScoped<ICategoryService, CategoryService>();
@@ -39,6 +41,8 @@ namespace SevenCrepee.Application.Extensions
             services.AddScoped<IOrderPricingService, OrderPricingService>();
             services.AddScoped<IOrderMappingService, OrderMappingService>();
             services.AddScoped<IProductService, ProductService>();
+            services.AddScoped<IExtraService, ExtraService>();
+            services.AddScoped<ICartService, CartService>();
 
             // Mapster configuration
             var config = TypeAdapterConfig.GlobalSettings;
