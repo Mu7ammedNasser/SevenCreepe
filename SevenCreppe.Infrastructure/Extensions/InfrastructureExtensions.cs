@@ -66,6 +66,13 @@ namespace SevenCreppe.Infrastructure.Extensions
             services.Configure<SendGridOptions>(configuration.GetSection(SendGridOptions.SectionName));
             services.AddTransient<IEmailSender, SendGridEmailSender>();
 
+            services.AddOptions<KashierOptions>()
+                .Bind(configuration.GetSection(KashierOptions.SectionName))
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+            services.AddHttpClient<IKashierPaymentService, KashierPaymentService>();
+
+
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped<IProductRepository, ProductRepository>();
             services.AddScoped<ICategoryRepository, CategoryRepository>();
@@ -80,6 +87,8 @@ namespace SevenCreppe.Infrastructure.Extensions
             services.AddScoped<IProductVariantService, ProductVariantService>();
             services.AddScoped<IJwtProvider, JwtProvider>();
             services.AddScoped<IAuthService, AuthService>();
+
+
 
             return services;
         }

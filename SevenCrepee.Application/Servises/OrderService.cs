@@ -2,6 +2,7 @@ using SevenCreepe.Domain;
 using SevenCreepe.Domain.Repositories;
 using SevenCrepee.Application.Abstraction;
 using SevenCrepee.Application.DTOs;
+using SevenCreppe.Infrastructure.Services;
 
 namespace SevenCrepee.Application.Servises
 {
@@ -11,11 +12,12 @@ namespace SevenCrepee.Application.Servises
         private readonly IUnitOfWork _unitOfWork;
         private readonly IOrderPricingService _pricingService;
         private readonly IOrderMappingService _mappingService;
-
+        private readonly IKashierPaymentService _paymentService;
         public OrderService(
             IUnitOfWork unitOfWork,
             IOrderPricingService pricingService,
-            IOrderMappingService mappingService)
+            IOrderMappingService mappingService,
+            IKashierPaymentService paymentService)
         {
             _unitOfWork = unitOfWork;
             _pricingService = pricingService;
@@ -62,13 +64,9 @@ namespace SevenCrepee.Application.Servises
                     _unitOfWork.OrderItemExtras.AddRange(orderItemExtras);
                 }
 
-                // 6-Implement Payment Service (TODO)
-                // var paymentResult = await _paymentService.ChargeAsync(userId, totalAmount, paymentMethod);
-                // if (!paymentResult.IsSuccess) return await FailAndRollbackAsync(paymentResult.Message);
-
-                // 7-Clear Cart
-                //_unitOfWork.Carts.Delete(cart);  
-                // After Payment is successful
+                var paymentResult = await _paymentService.ChargeAsync(dto.UserId, totalAmount);
+                if (!paymentResult.IsSuccess)
+                    return await FailAndRollbackAsync(paymentResult.Message);
 
                 await _unitOfWork.CommitTransactionAsync();
 
