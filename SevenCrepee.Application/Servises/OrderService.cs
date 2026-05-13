@@ -70,10 +70,13 @@ namespace SevenCrepee.Application.Servises
                 }
                 await _unitOfWork.SaveChangesAsync();
 
-                var paymentResult = await _paymentService.ChargeAsync(dto.UserId, totalAmount , order.Id.ToString());
+                var paymentResult = await _paymentService.ChargeAsync(dto.UserId, totalAmount, order.Id.ToString());
                 if (!paymentResult.IsSuccess)
                     return await FailAndRollbackAsync(paymentResult.Message);
 
+                _unitOfWork.CartItems.DeleteRange(cart.CartItems);
+
+                await _unitOfWork.SaveChangesAsync();
 
 
                 await _unitOfWork.CommitTransactionAsync();

@@ -5,7 +5,7 @@ using SevenCreepe.Domain.Repositories;
 using SevenCreppe.Infrastructure.Options;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json; // Needed for JSON parsing
+using System.Text.Json;
 
 namespace SevenCrepee.Presentaion.Controllers
 {
@@ -27,7 +27,6 @@ namespace SevenCrepee.Presentaion.Controllers
             _logger = logger;
         }
 
-
         [HttpPost("webhook")]
         public async Task<IActionResult> Webhook()
         {
@@ -37,38 +36,44 @@ namespace SevenCrepee.Presentaion.Controllers
             Request.Body.Position = 0;
 
             var signatureHeader = Request.Headers["x-kashier-signature"].FirstOrDefault();
+            if (string.IsNullOrWhiteSpace(signatureHeader))
+                return BadRequest("Missing Signature");
 
-            var secret = _kashierOptions.IsTestMode ? _kashierOptions.TestSecret : _kashierOptions.LiveSecret;
+            using var jsonDoc = JsonDocument.Parse(requestBody);
+            var data = jsonDoc.RootElement.GetProperty("data");
 
-            // Compute what WE think the signature should be
-            byte[] keyBytes = Encoding.UTF8.GetBytes(secret);
-            byte[] payloadBytes = Encoding.UTF8.GetBytes(requestBody);
-            using var hmac = new HMACSHA256(keyBytes);
-            byte[] hashBytes = hmac.ComputeHash(payloadBytes);
-            string computedSignature = BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
+            var signatureKeys = data.GetProperty("signatureKeys")
+                .EnumerateArray()
+                .Select(x => x.GetString()!)
+                .OrderBy(x => x, StringComparer.Ordinal)
+                .ToList();
 
-            _logger.LogWarning("=== WEBHOOK DEBUG ===");
-            _logger.LogWarning("Incoming signature : {Sig}", signatureHeader);
-            _logger.LogWarning("Computed signature : {Computed}", computedSignature);
-            _logger.LogWarning("Secret used        : {Secret}", secret);
-            _logger.LogWarning("Raw body           : {Body}", requestBody);
+            var signaturePayload = string.Join("&", signatureKeys.Select(key =>
+            {
+                var val = data.TryGetProperty(key, out var el)
+                    ? (el.ValueKind == JsonValueKind.String ? el.GetString()! : el.GetRawText())
+                    : string.Empty;
+                return $"{key}={Uri.EscapeDataString(val)}";
+            }));
 
-            // SKIP verification for now — just process it
+            var apiKey = _kashierOptions.IsTestMode ? _kashierOptions.TestApiKey : _kashierOptions.LiveApiKey;
+            var computedSignature = ComputeHmacSHA256(signaturePayload, apiKey);
+
+            if (!string.Equals(signatureHeader, computedSignature, StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogWarning("Webhook signature verification failed.");
+                return BadRequest("Invalid Signature");
+            }
+
             var payload = JsonSerializer.Deserialize<KashierWebhookPayload>(requestBody,
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
-            if (payload?.data == null)
-            {
-                _logger.LogWarning("Payload is null or data is missing.");
-                return Ok(); // Return 200 so Kashier stops retrying while we debug
-            }
+            if (payload?.Data == null)
+                return BadRequest("Invalid Payload");
 
-            _logger.LogWarning("Event: {Event} | Status: {Status} | OrderId: {OrderId}",
-                payload.@event, payload.data.status, payload.data.merchantOrderId);
-
-            if (payload.@event == "pay" && payload.data.status == "SUCCESS")
+            if (payload.Event == "pay" && payload.Data.Status == "SUCCESS")
             {
-                if (int.TryParse(payload.data.merchantOrderId, out int orderId))
+                if (int.TryParse(payload.Data.MerchantOrderId, out int orderId))
                 {
                     var order = await _unitOfWork.Orders.GetByIdAsync(orderId);
                     if (order != null)
@@ -88,101 +93,33 @@ namespace SevenCrepee.Presentaion.Controllers
             return Ok();
         }
 
-        //[HttpPost("webhook")]
-        //public async Task<IActionResult> Webhook([FromBody] JsonElement rawPayload)
-        //{
-        //    // 1. Get the signature from the headers
-        //    var signatureHeader = Request.Headers["x-kashier-signature"].FirstOrDefault();
-
-        //    if (string.IsNullOrEmpty(signatureHeader))
-        //    {
-        //        _logger.LogWarning("Webhook received without a signature.");
-        //        return BadRequest("Missing Signature");
-        //    }
-
-        //    // 2. Get the Secret Key (Test or Live)
-        //    var secret = _kashierOptions.IsTestMode ? _kashierOptions.TestSecret : _kashierOptions.LiveSecret;
-
-        //    // 3. Convert the incoming payload back to a raw string for accurate hashing
-        //    string requestBody = rawPayload.GetRawText();
-
-        //    // 4. Verify the Signature
-        //    if (!VerifySignature(requestBody, signatureHeader, secret))
-        //    {
-        //        _logger.LogWarning("Webhook signature verification failed.");
-        //        return BadRequest("Invalid Signature");
-        //    }
-
-        //    // 5. Deserialize the payload now that we know it is safe
-        //    var payload = JsonSerializer.Deserialize<KashierWebhookPayload>(requestBody, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-
-        //    if (payload == null || payload.data == null)
-        //    {
-        //        return BadRequest("Invalid Payload");
-        //    }
-
-        //    // 6. Update Order Status
-        //    if (payload.@event == "pay" && payload.data.status == "SUCCESS")
-        //    {
-        //        if (int.TryParse(payload.data.merchantOrderId, out int orderId))
-        //        {
-        //            var order = await _unitOfWork.Orders.GetByIdAsync(orderId);
-        //            if (order != null)
-        //            {
-        //                order.PaymentStatus = PaymentStatus.Paid;
-        //                order.Status = OrderStatus.Preparing;
-
-        //                await _unitOfWork.SaveChangesAsync();
-        //                _logger.LogInformation("Order {OrderId} marked as Paid.", orderId);
-        //            }
-        //        }
-        //    }
-
-        //    // Kashier requires a 200 OK response to acknowledge receipt
-        //    return Ok();
-        //}
-
-        private bool VerifySignature(string requestBody, string incomingSignature, string secret)
+        private static string ComputeHmacSHA256(string message, string key)
         {
-            try
-            {
-                // Convert secret to bytes
-                byte[] keyBytes = Encoding.UTF8.GetBytes(secret);
-                // Convert raw JSON body to bytes
-                byte[] payloadBytes = Encoding.UTF8.GetBytes(requestBody);
-
-                // Compute HMAC-SHA256 Hash
-                using (var hmac = new HMACSHA256(keyBytes))
-                {
-                    byte[] hashBytes = hmac.ComputeHash(payloadBytes);
-
-                    // Convert hash to lowercase hex string
-                    string computedSignature = BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
-
-                    // Compare the signatures
-                    return string.Equals(incomingSignature, computedSignature, StringComparison.OrdinalIgnoreCase);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error verifying webhook signature.");
-                return false;
-            }
+            var keyBytes = Encoding.UTF8.GetBytes(key);
+            var messageBytes = Encoding.UTF8.GetBytes(message);
+            using var hmac = new HMACSHA256(keyBytes);
+            return BitConverter.ToString(hmac.ComputeHash(messageBytes))
+                .Replace("-", "").ToLowerInvariant();
         }
     }
 
-    // DTOs to map Kashier's incoming Webhook JSON
     public class KashierWebhookPayload
     {
-        public string @event { get; set; }
-        public KashierWebhookData data { get; set; }
+        public string Event { get; set; } = string.Empty;
+        public KashierWebhookData Data { get; set; } = new();
     }
 
     public class KashierWebhookData
     {
-        public string merchantOrderId { get; set; }
-        public string status { get; set; }
-        public decimal amount { get; set; }
-        public string transactionId { get; set; }
+        public string MerchantOrderId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+        public string TransactionResponseCode { get; set; } = string.Empty;
+        public string Channel { get; set; } = string.Empty;
+        public string Currency { get; set; } = string.Empty;
+        public string Method { get; set; } = string.Empty;
+        public string OrderReference { get; set; } = string.Empty;
+        public string KashierOrderId { get; set; } = string.Empty;
     }
 }
