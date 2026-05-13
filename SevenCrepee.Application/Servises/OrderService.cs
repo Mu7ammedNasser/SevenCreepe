@@ -30,13 +30,13 @@ namespace SevenCrepee.Application.Servises
         }
 
 
-        public async Task<GeneralResult<string>> PlaceOrderAsync(PlaceOrderDto dto)
+        public async Task<GeneralResult<string>> PlaceOrderAsync(string userId,PlaceOrderDto dto)
         {
             try
             {
                 await _unitOfWork.BeginTransactionAsync();
 
-                var cart = await _unitOfWork.Carts.GetCartWithItemsAsync(dto.UserId);
+                var cart = await _unitOfWork.Carts.GetCartWithItemsAsync(userId);
 
                 if (cart is null || cart.CartItems.Count == 0)
                     return GeneralResult<string>.Failure("Your cart is empty. Please add items to your cart before placing an order.");
@@ -49,13 +49,13 @@ namespace SevenCrepee.Application.Servises
                 var (subtotal, totalAmount) =
                     _pricingService.CalculateOrderTotals(cart.CartItems, area.ShippingPrice);
 
-                var order = BuildOrder(dto, subtotal, area.ShippingPrice, totalAmount);
+                var order = BuildOrder(userId, dto, subtotal, area.ShippingPrice, totalAmount);
 
                 _unitOfWork.Orders.Add(order);
                 await _unitOfWork.SaveChangesAsync();
 
                 var orderItems = _mappingService.MapCartItemsToOrderItems(
-                    cart.CartItems, order.Id, dto.UserId);
+                    cart.CartItems, order.Id, userId);
 
                 _unitOfWork.OrderItems.AddRange(orderItems);
                 await _unitOfWork.SaveChangesAsync();
@@ -85,7 +85,7 @@ namespace SevenCrepee.Application.Servises
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to place order for user {UserId}.", dto.UserId);
+                _logger.LogError(ex, "Failed to place order for user {UserId}.", userId);
                 await _unitOfWork.RollbackTransactionAsync();
                 return GeneralResult<string>.Failure("An unexpected error occurred while placing the order.");
             }
@@ -101,6 +101,7 @@ namespace SevenCrepee.Application.Servises
         }
 
         private static Order BuildOrder(
+            string userId,
             PlaceOrderDto dto,
             decimal subtotal,
             decimal shippingPrice,
@@ -108,7 +109,7 @@ namespace SevenCrepee.Application.Servises
         {
             return new Order
             {
-                UserId = dto.UserId,
+                UserId = userId,
                 Status = OrderStatus.Pending,
                 Subtotal = subtotal, // Price of items only
                 ShippingPrice = shippingPrice, // Area-based shipping fee

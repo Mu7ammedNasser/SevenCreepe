@@ -48,6 +48,20 @@ namespace SevenCrepee.Presentaion.Controllers
             var result = await _authService.RegisterAsync(registerRequest);
             return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
+
+        [HttpPost("forget-password")]
+        public async Task<IActionResult> ForgetPassword(ForgetPasswordRequest forgetPasswordRequest)
+        {
+            var result = await _authService.ForgetPasswordAsync(forgetPasswordRequest);
+            return result.IsSuccess ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpPost("reset-password")]
+        public async Task<IActionResult> ResetPassword(ResetPasswordRequest resetPasswordRequest)
+        {
+            var result = await _authService.ResetPasswordAsync(resetPasswordRequest);
+            return result.IsSuccess ? Ok(result) : BadRequest(result);
+        }
     }
 }
 

@@ -9,5 +9,8 @@ namespace SevenCrepee.Application.Abstraction
         Task<GeneralResult<LoginResponse>> LoginAsync(LoginRequest loginRequest);
 
         Task<GeneralResult<RegisterResponse>> RegisterAsync(RegisterRequest registerRequest);
+        
+        Task<GeneralResult> ForgetPasswordAsync(ForgetPasswordRequest forgetPasswordRequest);
+        Task<GeneralResult> ResetPasswordAsync(ResetPasswordRequest resetPasswordRequest);
     }
 }

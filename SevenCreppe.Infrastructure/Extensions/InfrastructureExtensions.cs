@@ -34,7 +34,7 @@ namespace SevenCreppe.Infrastructure.Extensions
 
             services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
             {
-                options.SignIn.RequireConfirmedEmail = true;
+                options.SignIn.RequireConfirmedEmail = false;
             })
                 .AddEntityFrameworkStores<AppDbContext>()
                 .AddDefaultTokenProviders();
@@ -87,6 +87,8 @@ namespace SevenCreppe.Infrastructure.Extensions
             services.AddScoped<IProductVariantService, ProductVariantService>();
             services.AddScoped<IJwtProvider, JwtProvider>();
             services.AddScoped<IAuthService, AuthService>();
+
+            services.AddHttpContextAccessor();
 
 
 

@@ -4,7 +4,6 @@ namespace SevenCrepee.Application.DTOs
 {
     public class PlaceOrderDto
     {
-        public string UserId { get; set; } = string.Empty;
         public PaymentMethod PaymentMethod { get; set; }
         public int AreaId { get; set; }
         public string ShippingAddress { get; set; } = string.Empty;
