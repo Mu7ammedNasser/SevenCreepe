@@ -15,6 +15,8 @@ namespace SevenCreppe.Infrastructure.Services
         private readonly IValidator<ConfirmEmailDto> _confirmEmailValidator;
         private readonly IValidator<LoginRequest> _loginValidator;
         private readonly IValidator<RegisterRequest> _registerValidator;
+        private readonly IValidator<ForgetPasswordRequest> _forgetPasswordValidator;
+        private readonly IValidator<ResetPasswordRequest> _resetPasswordValidator;
         private readonly IEmailSender _emailSender;
         private readonly IConfiguration _configuration;
 
@@ -25,6 +27,8 @@ namespace SevenCreppe.Infrastructure.Services
             IValidator<ConfirmEmailDto> confirmEmailValidator,
             IValidator<LoginRequest> loginValidator,
             IValidator<RegisterRequest> registerValidator,
+            IValidator<ForgetPasswordRequest> forgetPasswordValidator,
+            IValidator<ResetPasswordRequest> resetPasswordValidator,
             IEmailSender emailSender,
             IConfiguration configuration
             )
@@ -35,6 +39,8 @@ namespace SevenCreppe.Infrastructure.Services
             _confirmEmailValidator = confirmEmailValidator;
             _loginValidator = loginValidator;
             _registerValidator = registerValidator;
+            _forgetPasswordValidator = forgetPasswordValidator;
+            _resetPasswordValidator = resetPasswordValidator;
             _emailSender = emailSender;
             _configuration = configuration;
 
@@ -164,6 +170,62 @@ namespace SevenCreppe.Infrastructure.Services
             return GeneralResult<RegisterResponse>.Success(response, "User registered successfully.");
 
 
+
+        }
+
+        public async Task<GeneralResult> ForgetPasswordAsync(ForgetPasswordRequest forgetPasswordRequest)
+        {
+            var validationResult = await _forgetPasswordValidator.ValidateAsync(forgetPasswordRequest);
+            if (!validationResult.IsValid)
+            {
+                var errors = validationResult.ToDictionary().ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+                return GeneralResult.ValidationFailure(errors);
+            }
+
+            var user = await _userManager.FindByEmailAsync(forgetPasswordRequest.Email);
+            if (user == null)
+            {
+                return GeneralResult.Success("If your email is registered, you will receive an OTP code.");
+            }
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            await _emailSender.SendAsync(
+                user.Email!,
+                "Reset Password OTP",
+                $"""
+                <p>Hello {user.FirstName},</p>
+                <p>You requested a password reset. Here is your OTP code:</p>
+                <h3>{token}</h3>
+                <p>If you did not request this, please ignore this email.</p>
+                """);
+
+            return GeneralResult.Success("If your email is registered, you will receive an OTP code.");
+        }
+
+        public async Task<GeneralResult> ResetPasswordAsync(ResetPasswordRequest resetPasswordRequest)
+        {
+            var validationResult = await _resetPasswordValidator.ValidateAsync(resetPasswordRequest);
+            if (!validationResult.IsValid)
+            {
+                var errors = validationResult.ToDictionary().ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+                return GeneralResult.ValidationFailure(errors);
+            }
+
+            var user = await _userManager.FindByEmailAsync(resetPasswordRequest.Email);
+            if (user == null)
+            {
+                return GeneralResult.Failure("Invalid email or code.");
+            }
+
+            var result = await _userManager.ResetPasswordAsync(user, resetPasswordRequest.Code, resetPasswordRequest.NewPassword);
+            if (!result.Succeeded)
+            {
+                var message = string.Join(", ", result.Errors.Select(e => e.Description));
+                return GeneralResult.Failure($"Password reset failed: {message}");
+            }
+
+            return GeneralResult.Success("Password has been reset successfully.");
         }
     }
 }

@@ -22,6 +22,8 @@ namespace SevenCrepee.Application.Extensions
             services.AddScoped<IValidator<LoginRequest>, LoginRequestValidator>();
 
             services.AddScoped<IValidator<RegisterRequest>, RegisterRequestValidator>();
+            services.AddScoped<IValidator<ForgetPasswordRequest>, ForgetPasswordRequestValidator>();
+            services.AddScoped<IValidator<ResetPasswordRequest>, ResetPasswordRequestValidator>();
             services.AddScoped<IValidator<CreateAreaDto>, CreateAreaValidator>();
             services.AddScoped<IValidator<UpdateAreaDto>, UpdateAreaValidator>();
             services.AddScoped<IValidator<PlaceOrderDto>, PlaceOrderValidator>();

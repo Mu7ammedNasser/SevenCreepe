@@ -7,9 +7,6 @@ namespace SevenCrepee.Application.Validators
     {
         public PlaceOrderValidator()
         {
-            RuleFor(x => x.UserId)
-                .NotEmpty().WithMessage("User ID is required.");
-
             RuleFor(x => x.AreaId)
                 .GreaterThan(0).WithMessage("A valid Area must be selected.");
 
