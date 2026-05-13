@@ -1,7 +1,9 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SevenCreppe.Infrastructure.Options;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace SevenCreppe.Infrastructure.Services;
 
@@ -12,19 +14,25 @@ public class KashierPaymentService : IKashierPaymentService
     private readonly KashierOptions _options;
     private readonly HttpClient _httpClient;
     private readonly ILogger<KashierPaymentService> _logger;
+    private readonly UserManager<ApplicationUser> _userManager;
 
     public KashierPaymentService(
         IOptions<KashierOptions> options,
         HttpClient httpClient,
-        ILogger<KashierPaymentService> logger)
+        ILogger<KashierPaymentService> logger,
+        UserManager<ApplicationUser> userManager)
     {
         _options = options.Value;
         _httpClient = httpClient;
         _logger = logger;
+        _userManager = userManager;
     }
 
-    public async Task<PaymentResult> ChargeAsync(string userId, decimal amount)
+    public async Task<PaymentResult> ChargeAsync(string userId, decimal amount, string orderId)
     {
+        var user = await _userManager.FindByIdAsync(userId);
+        var userEmail = user?.Email ?? "customer@yourdomain.com";
+        var name = user?.UserName ?? "CustomerName";
         var isTest = _options.IsTestMode;
 
         var apiKey = isTest ? _options.TestApiKey : _options.LiveApiKey;
@@ -37,18 +45,21 @@ public class KashierPaymentService : IKashierPaymentService
             merchantId = _options.MerchantCode,
             amount = amount.ToString("F2"),
             currency = Currency,
-            order = Guid.NewGuid().ToString(), 
+            order = orderId,
             paymentType = "credit",
+
             merchantRedirect = "https://example.com/redirect",
+
             display = "en",
             type = "one-time",
             allowedMethods = "card,wallet",
             customer = new
             {
-                email = "test@example.com", 
-                reference = userId
+                name = name,
+                email = userEmail,
+                reference = userId,
             },
-            serverWebhook = "https://example.com/webhook"
+            serverWebhook = "https://crumpled-pyramid-domelike.ngrok-free.dev/api/payments/webhook"
         };
 
         using var httpRequest = new HttpRequestMessage(HttpMethod.Post, baseUrl)
@@ -77,6 +88,30 @@ public class KashierPaymentService : IKashierPaymentService
         var successBody = await response.Content.ReadAsStringAsync();
         _logger.LogInformation("Kashier payment session created: {ResponseBody}", successBody);
 
-        return new PaymentResult { IsSuccess = true, Message = "Payment success." };
+        string paymentUrl = string.Empty;
+        try
+        {
+            // Parse the JSON string
+            using var jsonDoc = JsonDocument.Parse(successBody);
+
+            // Kashier usually puts the link inside: { "response": { "source": { "url": "..." } } }
+            // If it throws an error, you can check your console logs to see the actual JSON shape!
+            paymentUrl = jsonDoc.RootElement
+                .GetProperty("sessionUrl")
+                .GetString() ?? string.Empty;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to parse payment URL from Kashier response. Response: {ResponseBody}", successBody);
+            return new PaymentResult { IsSuccess = false, Message = "Failed to parse payment URL." };
+        }
+        // --- NEW CODE END ---
+
+        return new PaymentResult
+        {
+            IsSuccess = true,
+            Message = "Payment success.",
+            PaymentUrl = paymentUrl // Assign the extracted URL here!
+        };
     }
 }
