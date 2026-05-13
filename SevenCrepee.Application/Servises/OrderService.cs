@@ -30,7 +30,7 @@ namespace SevenCrepee.Application.Servises
         }
 
 
-        public async Task<GeneralResult<int>> PlaceOrderAsync(PlaceOrderDto dto)
+        public async Task<GeneralResult<string>> PlaceOrderAsync(PlaceOrderDto dto)
         {
             try
             {
@@ -39,7 +39,7 @@ namespace SevenCrepee.Application.Servises
                 var cart = await _unitOfWork.Carts.GetCartWithItemsAsync(dto.UserId);
 
                 if (cart is null || cart.CartItems.Count == 0)
-                    return await FailAndRollbackAsync("Cart is empty or not found.");
+                    return GeneralResult<string>.Failure("Your cart is empty. Please add items to your cart before placing an order.");
 
                 var area = await _unitOfWork.Areas.GetByIdAsync(dto.AreaId);
                 if (area == null || !area.IsActive)
@@ -70,7 +70,7 @@ namespace SevenCrepee.Application.Servises
                 }
                 await _unitOfWork.SaveChangesAsync();
 
-                var paymentResult = await _paymentService.ChargeAsync(dto.UserId, totalAmount);
+                var paymentResult = await _paymentService.ChargeAsync(dto.UserId, totalAmount , order.Id.ToString());
                 if (!paymentResult.IsSuccess)
                     return await FailAndRollbackAsync(paymentResult.Message);
 
@@ -78,23 +78,23 @@ namespace SevenCrepee.Application.Servises
 
                 await _unitOfWork.CommitTransactionAsync();
 
-                return GeneralResult<int>.Success(order.Id, "Order placed successfully.");
+                return GeneralResult<string>.Success(paymentResult.PaymentUrl, "Order placed successfully. Please redirect to payment.");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to place order for user {UserId}.", dto.UserId);
                 await _unitOfWork.RollbackTransactionAsync();
-                return GeneralResult<int>.Failure("An unexpected error occurred while placing the order.");
+                return GeneralResult<string>.Failure("An unexpected error occurred while placing the order.");
             }
         }
 
         #region  Private Helpers 
 
 
-        private async Task<GeneralResult<int>> FailAndRollbackAsync(string message)
+        private async Task<GeneralResult<string>> FailAndRollbackAsync(string message)
         {
             await _unitOfWork.RollbackTransactionAsync();
-            return GeneralResult<int>.Failure(message);
+            return GeneralResult<string>.Failure(message);
         }
 
         private static Order BuildOrder(
