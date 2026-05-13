@@ -1,9 +1,13 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using SevenCrepee.Application;
 using SevenCrepee.Application.Abstraction;
 using SevenCrepee.Application.DTOs;
+using System.Text;
 
 namespace SevenCreppe.Infrastructure.Services
 {
@@ -19,6 +23,8 @@ namespace SevenCreppe.Infrastructure.Services
         private readonly IValidator<ResetPasswordRequest> _resetPasswordValidator;
         private readonly IEmailSender _emailSender;
         private readonly IConfiguration _configuration;
+        private readonly ILogger<AuthService> _logger;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
         public AuthService(
             UserManager<ApplicationUser> userManager,
@@ -30,7 +36,9 @@ namespace SevenCreppe.Infrastructure.Services
             IValidator<ForgetPasswordRequest> forgetPasswordValidator,
             IValidator<ResetPasswordRequest> resetPasswordValidator,
             IEmailSender emailSender,
-            IConfiguration configuration
+            IConfiguration configuration,
+            ILogger<AuthService> logger,
+            IHttpContextAccessor httpContextAccessor
             )
         {
             _userManager = userManager;
@@ -43,7 +51,8 @@ namespace SevenCreppe.Infrastructure.Services
             _resetPasswordValidator = resetPasswordValidator;
             _emailSender = emailSender;
             _configuration = configuration;
-
+            _logger = logger;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<GeneralResult> ConfirmEmailAsync(ConfirmEmailDto confirmEmailDto)
@@ -145,8 +154,8 @@ namespace SevenCreppe.Infrastructure.Services
                 return GeneralResult<RegisterResponse>.Failure($"User registration failed: {message}");
             }
 
-            var token  = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            var baseUrl = _configuration["App:BaseUrl"]; 
+            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            var baseUrl = _configuration["App:BaseUrl"];
             var confirmationLink =
                 $"{baseUrl}/api/auth/confirm-email?UserId={Uri.EscapeDataString(user.Id)}&Token={Uri.EscapeDataString(token)}";
 
@@ -188,17 +197,25 @@ namespace SevenCreppe.Infrastructure.Services
                 return GeneralResult.Success("If your email is registered, you will receive an OTP code.");
             }
 
-            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var code = await _userManager.GeneratePasswordResetTokenAsync(user);
+            code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+
+            _logger.LogInformation("Reset Password {Token}", code);
+
+            var origin = _httpContextAccessor.HttpContext?.Request.Headers.Origin; // will be change to frontend url
+            var actionUrl = $"{origin}/change-password?Email={user.Email}&code={code}"; // Will be change to frontend url
+
+            var forgetPassEmailBody = $"""
+                <p>Hello {user.FirstName},</p>
+                <p>You requested a password reset. Please click the link below to reset your password:</p>
+                <p><a href="{actionUrl}">Reset Password</a></p>
+                <p>If you did not request this, please ignore this email.</p>
+                """;
 
             await _emailSender.SendAsync(
                 user.Email!,
-                "Reset Password OTP",
-                $"""
-                <p>Hello {user.FirstName},</p>
-                <p>You requested a password reset. Here is your OTP code:</p>
-                <h3>{token}</h3>
-                <p>If you did not request this, please ignore this email.</p>
-                """);
+                "7-Creepe",
+                forgetPassEmailBody);
 
             return GeneralResult.Success("If your email is registered, you will receive an OTP code.");
         }
@@ -218,7 +235,8 @@ namespace SevenCreppe.Infrastructure.Services
                 return GeneralResult.Failure("Invalid email or code.");
             }
 
-            var result = await _userManager.ResetPasswordAsync(user, resetPasswordRequest.Code, resetPasswordRequest.NewPassword);
+            var decodedCode = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(resetPasswordRequest.Code));
+            var result = await _userManager.ResetPasswordAsync(user, decodedCode, resetPasswordRequest.NewPassword);
             if (!result.Succeeded)
             {
                 var message = string.Join(", ", result.Errors.Select(e => e.Description));

@@ -88,6 +88,8 @@ namespace SevenCreppe.Infrastructure.Extensions
             services.AddScoped<IJwtProvider, JwtProvider>();
             services.AddScoped<IAuthService, AuthService>();
 
+            services.AddHttpContextAccessor();
+
 
 
             return services;

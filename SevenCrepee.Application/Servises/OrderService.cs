@@ -30,7 +30,7 @@ namespace SevenCrepee.Application.Servises
         }
 
 
-        public async Task<GeneralResult<string>> PlaceOrderAsync(PlaceOrderDto dto)
+        public async Task<GeneralResult<string>> PlaceOrderAsync(string userId,PlaceOrderDto dto)
         {
             try
             {
@@ -70,7 +70,7 @@ namespace SevenCrepee.Application.Servises
                 }
                 await _unitOfWork.SaveChangesAsync();
 
-                var paymentResult = await _paymentService.ChargeAsync(dto.UserId, totalAmount , order.Id.ToString());
+                var paymentResult = await _paymentService.ChargeAsync(userId, totalAmount , order.Id.ToString());
                 if (!paymentResult.IsSuccess)
                     return await FailAndRollbackAsync(paymentResult.Message);
 
@@ -82,7 +82,7 @@ namespace SevenCrepee.Application.Servises
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to place order for user {UserId}.", dto.UserId);
+                _logger.LogError(ex, "Failed to place order for user {UserId}.", userId);
                 await _unitOfWork.RollbackTransactionAsync();
                 return GeneralResult<string>.Failure("An unexpected error occurred while placing the order.");
             }
