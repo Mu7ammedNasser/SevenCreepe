@@ -19,14 +19,16 @@ namespace SevenCrepee.Presentaion.Controllers
         }
 
         [HttpPost("place-order")]
-        //[Authorize]
+        [Authorize]
         public async Task<IActionResult> PlaceOrder([FromBody] PlaceOrderDto placeOrderDto)
         {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Unauthorized();
+            }
 
-            //var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var userId = "b5afda96-61a0-41de-aad4-c70b4b19dc21";
-
-            var result = await _orderService.PlaceOrderAsync(userId!, placeOrderDto);
+            var result = await _orderService.PlaceOrderAsync(userId, placeOrderDto);
 
             if (!result.IsSuccess) return BadRequest(result);
             return Ok(result);
