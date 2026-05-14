@@ -6,6 +6,17 @@ using SevenCrepee.Application.Extensions;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+// CORS 
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+        .AllowAnyMethod()
+        .AllowAnyHeader();
+    });
+});
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
