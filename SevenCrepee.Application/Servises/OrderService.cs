@@ -74,8 +74,6 @@ namespace SevenCrepee.Application.Servises
                 if (!paymentResult.IsSuccess)
                     return await FailAndRollbackAsync(paymentResult.Message);
 
-                _unitOfWork.CartItems.DeleteRange(cart.CartItems);
-
                 await _unitOfWork.SaveChangesAsync();
 
 

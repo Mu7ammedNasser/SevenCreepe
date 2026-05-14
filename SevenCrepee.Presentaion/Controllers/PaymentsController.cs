@@ -80,8 +80,14 @@ namespace SevenCrepee.Presentaion.Controllers
                     {
                         order.PaymentStatus = PaymentStatus.Paid;
                         order.Status = OrderStatus.Preparing;
+                        var cart = await _unitOfWork.Carts.GetCartWithItemsAsync(order.UserId);
+
+
+                        if (cart?.CartItems?.Count > 0)
+                            _unitOfWork.CartItems.DeleteRange(cart.CartItems);
                         await _unitOfWork.SaveChangesAsync();
-                        _logger.LogInformation("✅ Order {OrderId} marked as Paid.", orderId);
+
+                        _logger.LogInformation("✅ Order {OrderId} marked as Paid. Cart cleared for user {UserId}.", orderId, order.UserId);
                     }
                     else
                     {
