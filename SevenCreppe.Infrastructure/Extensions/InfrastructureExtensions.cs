@@ -34,8 +34,9 @@ namespace SevenCreppe.Infrastructure.Extensions
 
             services.AddDbContext<AppDbContext>(options =>
             options.UseSqlServer(
-                configuration.GetConnectionString("DefaultConnection"),
-                sqlOptions => sqlOptions.EnableRetryOnFailure()));
+                configuration.GetConnectionString("DefaultConnection")));
+                //,
+                //sqlOptions => sqlOptions.EnableRetryOnFailure()));
 
             services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
             {

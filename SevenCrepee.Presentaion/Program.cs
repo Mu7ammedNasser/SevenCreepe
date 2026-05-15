@@ -54,22 +54,25 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHub<OrderHub>("/orderHub");
 
-// Automatic Database Migration on Startup
-using (var scope = app.Services.CreateScope())
+// Automatic Database Migration on Startup (Only on Server)
+if (!app.Environment.IsDevelopment())
 {
-    var services = scope.ServiceProvider;
-    try
+    using (var scope = app.Services.CreateScope())
     {
-        var context = services.GetRequiredService<SevenCreppe.Infrastructure.Persistence.Context.AppDbContext>();
-        if (context.Database.GetPendingMigrations().Any())
+        var services = scope.ServiceProvider;
+        try
         {
-            context.Database.Migrate();
+            var context = services.GetRequiredService<SevenCreppe.Infrastructure.Persistence.Context.AppDbContext>();
+            if (context.Database.GetPendingMigrations().Any())
+            {
+                context.Database.Migrate();
+            }
         }
-    }
-    catch (Exception ex)
-    {
-        var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "An error occurred while migrating the database.");
+        catch (Exception ex)
+        {
+            var logger = services.GetRequiredService<ILogger<Program>>();
+            logger.LogError(ex, "An error occurred while migrating the database.");
+        }
     }
 }
 
