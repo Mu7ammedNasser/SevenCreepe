@@ -79,7 +79,7 @@ namespace SevenCrepee.Presentaion.Controllers
 
             if (payload.Event == "pay" && payload.Data.Status == "SUCCESS")
             {
-                if (int.TryParse(payload.Data.MerchantOrderId, out int orderId))
+                if (int.TryParse(payload.Data.MerchantOrderId.Split('-')[0], out int orderId))
                 {
                     var order = await _unitOfWork.Orders.GetByIdAsync(orderId);
                     if (order != null)
@@ -92,6 +92,7 @@ namespace SevenCrepee.Presentaion.Controllers
                         if (cart?.CartItems?.Count > 0)
                             _unitOfWork.CartItems.DeleteRange(cart.CartItems);
                         await _unitOfWork.SaveChangesAsync();
+                        _logger.LogInformation("✅ Order {OrderId} marked as Paid.", orderId);
                         _logger.LogInformation("✅ Order {OrderId} marked as Paid.", orderId);
 
                         var orderDto = new OrderResponseDto

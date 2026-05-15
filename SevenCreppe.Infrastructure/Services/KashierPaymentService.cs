@@ -40,12 +40,14 @@ public class KashierPaymentService : IKashierPaymentService
         var baseUrl = isTest ? _options.TestBaseUrl : _options.LiveBaseUrl;
 
         // Using the exact payload structure from the Kashier documentation
+
+        var merchantOrderId = $"{orderId}-{Guid.NewGuid()}";
         var requestPayload = new
         {
             merchantId = _options.MerchantCode,
             amount = amount.ToString("F2"),
             currency = Currency,
-            order = orderId,
+            order = merchantOrderId,
             paymentType = "credit",
 
             merchantRedirect = "https://example.com/redirect",
