@@ -92,10 +92,6 @@ namespace SevenCrepee.Presentaion.Controllers
                         if (cart?.CartItems?.Count > 0)
                             _unitOfWork.CartItems.DeleteRange(cart.CartItems);
                         await _unitOfWork.SaveChangesAsync();
-<<<<<<< HEAD
-
-                        _logger.LogInformation("✅ Order {OrderId} marked as Paid. Cart cleared for user {UserId}.", orderId, order.UserId);
-=======
                         _logger.LogInformation("✅ Order {OrderId} marked as Paid.", orderId);
 
                         var orderDto = new OrderResponseDto
@@ -116,7 +112,6 @@ namespace SevenCrepee.Presentaion.Controllers
 
                         
                         await _orderHubContext.Clients.All.SendAsync("ReceiveNewOrder", orderDto);
->>>>>>> 3b98dde (Add order admin endpoints, SignalR, and CreatedAt tracking)
                     }
                     else
                     {
