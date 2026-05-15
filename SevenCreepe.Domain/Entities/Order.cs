@@ -5,6 +5,8 @@ namespace SevenCreepe.Domain
         public int Id { get; set; }
         public string UserId { get; set; } = string.Empty;
         public OrderStatus Status { get; set; } = OrderStatus.Pending;
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public decimal Subtotal { get; set; }
         public decimal ShippingPrice { get; set; }
         public decimal TotalAmount { get; set; }

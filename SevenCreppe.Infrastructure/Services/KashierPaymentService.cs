@@ -59,7 +59,7 @@ public class KashierPaymentService : IKashierPaymentService
                 email = userEmail,
                 reference = userId,
             },
-            serverWebhook = "https://crumpled-pyramid-domelike.ngrok-free.dev/api/payments/webhook"
+            serverWebhook = "https://brethren-kilobyte-deflected.ngrok-free.dev/api/payments/webhook"
         };
 
         using var httpRequest = new HttpRequestMessage(HttpMethod.Post, baseUrl)
