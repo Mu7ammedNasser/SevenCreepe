@@ -7,7 +7,7 @@
 namespace SevenCreppe.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class SeedRolesAndAdmin : Migration
+    public partial class SeedRolesAndNewAdmin : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -24,7 +24,7 @@ namespace SevenCreppe.Infrastructure.Migrations
             migrationBuilder.InsertData(
                 table: "AspNetUsers",
                 columns: new[] { "Id", "AccessFailedCount", "Address", "ConcurrencyStamp", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "NormalizedEmail", "NormalizedUserName", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "SecurityStamp", "TwoFactorEnabled", "UserName" },
-                values: new object[] { "b74ddd14-6340-4840-95c2-db12554843e5", 0, "Main Office", "8e445865-a24d-4543-a6c6-9443d048cdb9", "admin@sevencreppe.com", true, "Admin", "User", false, null, "ADMIN@SEVENCREPPE.COM", "ADMIN@SEVENCREPPE.COM", "AQAAAAIAAYagAAAAEJ0z5M8i3f4+v6K/V+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6w==", null, false, "d87a4b0d-7c2a-4c9b-9a7e-8c3b6f2e1a9d", false, "admin@sevencreppe.com" });
+                values: new object[] { "b74ddd14-6340-4840-95c2-db12554843e5", 0, "Main Office", "8e445865-a24d-4543-a6c6-9443d048cdb9", "abdelrahamnsaied7crepee@gmail.com", true, "Admin", "User", false, null, "ABDELRAHAMNSAIED7CREPEE@GMAIL.COM", "ABDELRAHAMNSAIED7CREPEE@GMAIL.COM", "AQAAAAIAAYagAAAAEJ0z5M8i3f4+v6K/V+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6w==", null, false, "d87a4b0d-7c2a-4c9b-9a7e-8c3b6f2e1a9d", false, "abdelrahamnsaied7crepee@gmail.com" });
 
             migrationBuilder.InsertData(
                 table: "AspNetUserRoles",

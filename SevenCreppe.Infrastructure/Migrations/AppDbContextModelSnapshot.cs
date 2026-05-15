@@ -857,18 +857,18 @@ namespace SevenCreppe.Infrastructure.Migrations
                             AccessFailedCount = 0,
                             Address = "Main Office",
                             ConcurrencyStamp = "8e445865-a24d-4543-a6c6-9443d048cdb9",
-                            Email = "admin@sevencreppe.com",
+                            Email = "abdelrahamnsaied7crepee@gmail.com",
                             EmailConfirmed = true,
                             FirstName = "Admin",
                             LastName = "User",
                             LockoutEnabled = false,
-                            NormalizedEmail = "ADMIN@SEVENCREPPE.COM",
-                            NormalizedUserName = "ADMIN@SEVENCREPPE.COM",
+                            NormalizedEmail = "ABDELRAHAMNSAIED7CREPEE@GMAIL.COM",
+                            NormalizedUserName = "ABDELRAHAMNSAIED7CREPEE@GMAIL.COM",
                             PasswordHash = "AQAAAAIAAYagAAAAEJ0z5M8i3f4+v6K/V+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6+v6w==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "d87a4b0d-7c2a-4c9b-9a7e-8c3b6f2e1a9d",
                             TwoFactorEnabled = false,
-                            UserName = "admin@sevencreppe.com"
+                            UserName = "abdelrahamnsaied7crepee@gmail.com"
                         });
                 });
 

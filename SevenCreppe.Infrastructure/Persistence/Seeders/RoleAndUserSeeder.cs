@@ -34,13 +34,14 @@ namespace SevenCreppe.Infrastructure.Persistence.Seeders
             );
 
 
+            // 2. Seed Admin User
             var adminUser = new ApplicationUser
             {
                 Id = adminUserId,
-                UserName = "admin@sevencreppe.com",
-                NormalizedUserName = "ADMIN@SEVENCREPPE.COM",
-                Email = "admin@sevencreppe.com",
-                NormalizedEmail = "ADMIN@SEVENCREPPE.COM",
+                UserName = "abdelrahamnsaied7crepee@gmail.com",
+                NormalizedUserName = "ABDELRAHAMNSAIED7CREPEE@GMAIL.COM",
+                Email = "abdelrahamnsaied7crepee@gmail.com",
+                NormalizedEmail = "ABDELRAHAMNSAIED7CREPEE@GMAIL.COM",
                 EmailConfirmed = true,
                 FirstName = "Admin",
                 LastName = "User",
