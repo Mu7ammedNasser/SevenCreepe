@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SevenCrepee.Application.Abstraction;
+using SevenCrepee.Application.Constants;
 using SevenCrepee.Application.DTOs;
 using System.Security.Claims;
 
@@ -8,7 +9,7 @@ namespace SevenCrepee.Presentaion.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
+    [Authorize(Roles = RoleConstants.Customer)]
     public class CartController : ControllerBase
     {
         private readonly ICartService _cartService;

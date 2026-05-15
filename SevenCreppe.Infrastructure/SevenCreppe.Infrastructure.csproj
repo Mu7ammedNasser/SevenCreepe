@@ -8,12 +8,11 @@
 
   <ItemGroup>
     <Compile Remove="ExternalServices\**" />
+    <Compile Remove="Seeders\**" />
     <EmbeddedResource Remove="ExternalServices\**" />
+    <EmbeddedResource Remove="Seeders\**" />
     <None Remove="ExternalServices\**" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Seeders\" />
+    <None Remove="Seeders\**" />
   </ItemGroup>
 
   <ItemGroup>

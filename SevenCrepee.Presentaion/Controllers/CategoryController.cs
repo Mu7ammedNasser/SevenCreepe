@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SevenCrepee.Application;
 using SevenCrepee.Application.Abstraction;
+using SevenCrepee.Application.Constants;
 using SevenCrepee.Application.DTOs;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -35,6 +37,7 @@ namespace SevenCrepee.Presentaion.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> Create([FromBody] CreateCategoryDto createCategoryDto)
         {
             var result = await _categoryService.CreateAsync(createCategoryDto);
@@ -43,6 +46,7 @@ namespace SevenCrepee.Presentaion.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> Update([FromRoute]  int id, [FromBody] UpdateCategoryDto updateCategoryDto)
         {
             var result = await _categoryService.UpdateAsync(id, updateCategoryDto);
@@ -51,6 +55,7 @@ namespace SevenCrepee.Presentaion.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             var result = await _categoryService.DeleteAsync(id);

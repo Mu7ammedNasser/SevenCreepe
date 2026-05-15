@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SevenCrepee.Application.Abstraction;
+using SevenCrepee.Application.Constants;
 using SevenCrepee.Application.DTOs;
 using System.Threading.Tasks;
 
@@ -32,6 +34,7 @@ namespace SevenCrepee.Presentaion.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> Create([FromBody] CreateAreaDto dto)
         {
             var result = await _areaService.CreateAsync(dto);
@@ -40,6 +43,7 @@ namespace SevenCrepee.Presentaion.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateAreaDto dto)
         {
             var result = await _areaService.UpdateAsync(id, dto);
@@ -48,6 +52,7 @@ namespace SevenCrepee.Presentaion.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> Delete(int id)
         {
             var result = await _areaService.DeleteAsync(id);

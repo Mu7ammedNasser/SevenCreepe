@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SevenCrepee.Application.Abstraction;
+using SevenCrepee.Application.Constants;
 using SevenCrepee.Application.DTOs;
 
 namespace SevenCrepee.Presentaion.Controllers
@@ -32,12 +34,15 @@ namespace SevenCrepee.Presentaion.Controllers
 
 
         [HttpPost]
+        [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> Create(CreateProductVariantDto createProductVariantDto)
         {
             var result = await _productVariantService.CreateProductVariantAsync(createProductVariantDto);
             return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
+
         [HttpPut("{id}")]
+        [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> Update(int id, UpdateProductVariantDto updateProductVariantDto)
         {
             var result = await _productVariantService.UpdateProductVariantAsync(id, updateProductVariantDto);
@@ -45,6 +50,7 @@ namespace SevenCrepee.Presentaion.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> Delete(int id)
         {
             var result = await _productVariantService.DeleteProductVariantAsync(id);

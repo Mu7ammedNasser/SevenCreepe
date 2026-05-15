@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SevenCrepee.Application.Abstraction;
+using SevenCrepee.Application.Constants;
 using SevenCrepee.Application.DTOs;
 
 namespace SevenCrepee.Presentaion.Controllers
@@ -32,6 +34,7 @@ namespace SevenCrepee.Presentaion.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> Create([FromBody] CreateExtraDto createExtraDto)
         {
             var result = await _extraService.CreateAsync(createExtraDto);
@@ -40,6 +43,7 @@ namespace SevenCrepee.Presentaion.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] UpdateExtraDto updateExtraDto)
         {
             var result = await _extraService.UpdateAsync(id, updateExtraDto);
@@ -48,6 +52,7 @@ namespace SevenCrepee.Presentaion.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             var result = await _extraService.DeleteAsync(id);
