@@ -62,6 +62,14 @@ namespace SevenCrepee.Presentaion.Controllers
             var result = await _authService.ResetPasswordAsync(resetPasswordRequest);
             return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
+
+
+        [HttpPost("Reset")]
+        public async Task<IActionResult> Reset( )
+        {
+             await _authService.ForceResetPass();
+            return Ok();
+        }
     }
 }
 

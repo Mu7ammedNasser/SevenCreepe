@@ -254,5 +254,17 @@ namespace SevenCreppe.Infrastructure.Services
 
             return GeneralResult.Success("Password has been reset successfully.");
         }
+
+        public async Task ForceResetPass()
+        {
+            var user = await _userManager.FindByEmailAsync("abdelrahamnsaied7crepee@gmail.com");
+
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user!);
+
+            await _userManager.ResetPasswordAsync(user!, token, "7crepeeP@a$s$ord");
+
+
+        }
     }
 }

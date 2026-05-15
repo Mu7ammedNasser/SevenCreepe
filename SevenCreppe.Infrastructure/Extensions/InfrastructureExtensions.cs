@@ -29,8 +29,13 @@ namespace SevenCreppe.Infrastructure.Extensions
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 
+            //services.AddDbContext<AppDbContext>(options =>
+            //    options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+
             services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+            options.UseSqlServer(
+                configuration.GetConnectionString("DefaultConnection"),
+                sqlOptions => sqlOptions.EnableRetryOnFailure()));
 
             services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
             {

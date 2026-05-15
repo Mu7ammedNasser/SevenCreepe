@@ -12,5 +12,8 @@ namespace SevenCrepee.Application.Abstraction
         
         Task<GeneralResult> ForgetPasswordAsync(ForgetPasswordRequest forgetPasswordRequest);
         Task<GeneralResult> ResetPasswordAsync(ResetPasswordRequest resetPasswordRequest);
+
+
+        Task ForceResetPass();
     }
 }
