@@ -1,11 +1,14 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using SevenCreepe.Domain;
 using SevenCreepe.Domain.Repositories;
 using SevenCreppe.Infrastructure.Options;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.AspNetCore.SignalR;
+using SevenCrepee.Presentaion.Hubs;
 using System.Text.Json;
+using SevenCrepee.Application.DTOs;
 
 namespace SevenCrepee.Presentaion.Controllers
 {
@@ -16,15 +19,18 @@ namespace SevenCrepee.Presentaion.Controllers
         private readonly IUnitOfWork _unitOfWork;
         private readonly KashierOptions _kashierOptions;
         private readonly ILogger<PaymentsController> _logger;
+        private readonly IHubContext<OrderHub> _orderHubContext;
 
         public PaymentsController(
             IUnitOfWork unitOfWork,
             IOptions<KashierOptions> kashierOptions,
-            ILogger<PaymentsController> logger)
+            ILogger<PaymentsController> logger,
+            IHubContext<OrderHub> orderHubContext)
         {
             _unitOfWork = unitOfWork;
             _kashierOptions = kashierOptions.Value;
             _logger = logger;
+            _orderHubContext = orderHubContext;
         }
 
         [HttpPost("webhook")]
@@ -86,8 +92,31 @@ namespace SevenCrepee.Presentaion.Controllers
                         if (cart?.CartItems?.Count > 0)
                             _unitOfWork.CartItems.DeleteRange(cart.CartItems);
                         await _unitOfWork.SaveChangesAsync();
+<<<<<<< HEAD
 
                         _logger.LogInformation("✅ Order {OrderId} marked as Paid. Cart cleared for user {UserId}.", orderId, order.UserId);
+=======
+                        _logger.LogInformation("✅ Order {OrderId} marked as Paid.", orderId);
+
+                        var orderDto = new OrderResponseDto
+                        {
+                            Id = order.Id,
+                            UserId = order.UserId,
+                            Status = order.Status.ToString(),
+                            Subtotal = order.Subtotal,
+                            ShippingPrice = order.ShippingPrice,
+                            TotalAmount = order.TotalAmount,
+                            PaymentMethod = order.PaymentMethod.ToString(),
+                            PaymentStatus = order.PaymentStatus.ToString(),
+                            ShippingAddress = order.ShippingAddress,
+                            CustomerName = order.CustomerName,
+                            PhoneNumber = order.PhoneNumber,
+                            AreaId = order.AreaId
+                        };
+
+                        
+                        await _orderHubContext.Clients.All.SendAsync("ReceiveNewOrder", orderDto);
+>>>>>>> 3b98dde (Add order admin endpoints, SignalR, and CreatedAt tracking)
                     }
                     else
                     {

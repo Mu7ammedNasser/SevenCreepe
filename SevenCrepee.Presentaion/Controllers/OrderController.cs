@@ -33,5 +33,23 @@ namespace SevenCrepee.Presentaion.Controllers
             if (!result.IsSuccess) return BadRequest(result);
             return Ok(result);
         }
+
+        [HttpGet("admin/orders")]
+        // [Authorize(Roles = "Admin")] // Uncomment if you have role-based authorization
+        public async Task<IActionResult> GetAllOrders()
+        {
+            var result = await _orderService.GetAllOrdersAsync();
+            if (!result.IsSuccess) return BadRequest(result);
+            return Ok(result);
+        }
+
+        [HttpGet("admin/orders/{orderId}")]
+        // [Authorize(Roles = "Admin")] // Uncomment if you have role-based authorization
+        public async Task<IActionResult> GetOrderDetails(int orderId)
+        {
+            var result = await _orderService.GetOrderDetailsAsync(orderId);
+            if (!result.IsSuccess) return BadRequest(result);
+            return Ok(result);
+        }
     }
 }

@@ -11,7 +11,7 @@ namespace SevenCrepee.Application.Servises
         public (decimal subtotal, decimal totalAmount)
             CalculateOrderTotals(IEnumerable<CartItem> cartItems, decimal areaShippingPrice)
         {
-            var subtotal = cartItems.Sum( item => (item.UnitPrice * item.Quantity) + (item.Extras?.Sum(e => e.UnitPrice * e.Quantity) ?? 0)  );
+            var subtotal = cartItems.Sum( item => (item.UnitPrice + (item.Extras?.Sum(e => e.UnitPrice * e.Quantity) ?? 0)) * item.Quantity );
 
             var totalAmount = subtotal + areaShippingPrice;
 

@@ -89,6 +89,75 @@ namespace SevenCrepee.Application.Servises
             }
         }
 
+        public async Task<GeneralResult<IEnumerable<OrderResponseDto>>> GetAllOrdersAsync()
+        {
+          
+                var orders = await _unitOfWork.Orders.GetAllAsync();
+                var orderDtos = orders.Select(o => new OrderResponseDto
+                {
+                    Id = o.Id,
+                    UserId = o.UserId,
+                    Status = o.Status.ToString(),
+                    Subtotal = o.Subtotal,
+                    ShippingPrice = o.ShippingPrice,
+                    TotalAmount = o.TotalAmount,
+                    PaymentMethod = o.PaymentMethod.ToString(),
+                    PaymentStatus = o.PaymentStatus.ToString(),
+                    ShippingAddress = o.ShippingAddress,
+                    CustomerName = o.CustomerName,
+                    PhoneNumber = o.PhoneNumber,
+                    AreaId = o.AreaId
+                });
+
+                return GeneralResult<IEnumerable<OrderResponseDto>>.Success(orderDtos, "Orders retrieved successfully");
+           
+        }
+
+        public async Task<GeneralResult<OrderDetailsDto>> GetOrderDetailsAsync(int orderId)
+        {
+            var order = await _unitOfWork.Orders.GetOrderDetailsAsync(orderId);
+            if (order == null)
+                return GeneralResult<OrderDetailsDto>.Failure("Order not found");
+
+            var orderDetailsDto = new OrderDetailsDto
+            {
+                Id = order.Id,
+                UserId = order.UserId,
+                Status = order.Status.ToString(),
+                Subtotal = order.Subtotal,
+                ShippingPrice = order.ShippingPrice,
+                TotalAmount = order.TotalAmount,
+                PaymentMethod = order.PaymentMethod.ToString(),
+                PaymentStatus = order.PaymentStatus.ToString(),
+                ShippingAddress = order.ShippingAddress,
+                CustomerName = order.CustomerName,
+                PhoneNumber = order.PhoneNumber,
+                AreaId = order.AreaId,
+                AreaName = order.Area?.Name ?? string.Empty,
+                Items = order.OrderItems.Select(oi => new OrderItemDto
+                {
+                    Id = oi.Id,
+                    ProductId = oi.ProductId,
+                    ProductName = oi.Product?.NameEn ?? string.Empty,
+                    VariantId = oi.VariantId,
+                    VariantName = oi.Variant?.NameEn,
+                    Quantity = oi.Quantity,
+                    UnitPrice = oi.UnitPrice,
+                    Note = oi.Note,
+                    Extras = oi.Extras.Select(e => new OrderItemExtraDto
+                    {
+                        Id = e.Id,
+                        ExtraId = e.ExtraId,
+                        ExtraName = e.Extra?.NameEn ?? string.Empty,
+                        Quantity = e.Quantity,
+                        UnitPrice = e.UnitPrice
+                    }).ToList()
+                }).ToList()
+            };
+
+            return GeneralResult<OrderDetailsDto>.Success(orderDetailsDto, "Order details retrieved successfully");
+        }
+
         #region  Private Helpers 
 
 

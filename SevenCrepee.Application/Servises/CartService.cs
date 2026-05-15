@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using SevenCreepe.Domain;
 using SevenCreepe.Domain.Repositories;
 using SevenCrepee.Application.Abstraction;

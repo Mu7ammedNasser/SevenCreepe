@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using SevenCrepee.Presentaion.Extensions;
 using SevenCreppe.Infrastructure.Extensions;
 using SevenCrepee.Application.Extensions;
+using SevenCrepee.Presentaion.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +31,8 @@ builder.Services.AddInfrastructure(builder.Configuration)
                 .AddApplication()
                 .AddPresentaion();
 
+builder.Services.AddSignalR();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -42,9 +45,12 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseCors("AllowAll");
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<OrderHub>("/orderHub");
 
 app.Run();
