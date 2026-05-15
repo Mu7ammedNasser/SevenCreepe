@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SevenCrepee.Application.Abstraction;
+using SevenCrepee.Application.Constants;
 using SevenCrepee.Application.DTOs;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -19,7 +20,7 @@ namespace SevenCrepee.Presentaion.Controllers
         }
 
         [HttpPost("place-order")]
-        [Authorize]
+        [Authorize(Roles = RoleConstants.Customer)]
         public async Task<IActionResult> PlaceOrder([FromBody] PlaceOrderDto placeOrderDto)
         {
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -35,7 +36,7 @@ namespace SevenCrepee.Presentaion.Controllers
         }
 
         [HttpGet("admin/orders")]
-        // [Authorize(Roles = "Admin")] // Uncomment if you have role-based authorization
+        [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> GetAllOrders()
         {
             var result = await _orderService.GetAllOrdersAsync();
@@ -44,7 +45,7 @@ namespace SevenCrepee.Presentaion.Controllers
         }
 
         [HttpGet("admin/orders/{orderId}")]
-        // [Authorize(Roles = "Admin")] // Uncomment if you have role-based authorization
+        [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> GetOrderDetails(int orderId)
         {
             var result = await _orderService.GetOrderDetailsAsync(orderId);

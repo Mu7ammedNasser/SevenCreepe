@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SevenCreepe.Domain;
+using SevenCreppe.Infrastructure.Persistence.Seeders;
 
 namespace SevenCreppe.Infrastructure.Persistence.Context
 {
@@ -26,7 +27,7 @@ namespace SevenCreppe.Infrastructure.Persistence.Context
 
             builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
-
+            builder.SeedRolesAndUser();
         }
     }
 }

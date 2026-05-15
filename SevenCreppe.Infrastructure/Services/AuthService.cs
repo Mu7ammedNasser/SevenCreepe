@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using SevenCrepee.Application;
 using SevenCrepee.Application.Abstraction;
+using SevenCrepee.Application.Constants;
 using SevenCrepee.Application.DTOs;
 using System.Text;
 
@@ -151,6 +152,14 @@ namespace SevenCreppe.Infrastructure.Services
             if (!createResult.Succeeded)
             {
                 var message = string.Join(", ", createResult.Errors.Select(e => e.Description));
+                return GeneralResult<RegisterResponse>.Failure($"User registration failed: {message}");
+            }
+
+             var createRoleResult =   await _userManager.AddToRoleAsync(user, RoleConstants.Customer);
+
+            if(!createRoleResult.Succeeded)
+            {
+                var message = string.Join(", ", createRoleResult.Errors.Select(e => e.Description));
                 return GeneralResult<RegisterResponse>.Failure($"User registration failed: {message}");
             }
 
