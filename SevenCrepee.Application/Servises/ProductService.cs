@@ -1,4 +1,4 @@
-﻿using MapsterMapper;
+using MapsterMapper;
 using SevenCreepe.Domain;
 using SevenCreepe.Domain.Repositories;
 using SevenCrepee.Application.Abstraction;
@@ -10,10 +10,12 @@ namespace SevenCrepee.Application.Servises
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        public ProductService(IUnitOfWork unitOfWork, IMapper mapper)
+        private readonly IFileService _fileService;
+        public ProductService(IUnitOfWork unitOfWork, IMapper mapper, IFileService fileService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _fileService = fileService;
         }
 
         public async Task<GeneralResult<IEnumerable<ProductDto>>> GetAllProductsAsync()
@@ -132,6 +134,28 @@ namespace SevenCrepee.Application.Servises
             return GeneralResult<ProductDto>.Success(productDto, "Product updated successfully.");
 
 
+        }
+
+        public async Task<GeneralResult<string>> UpdateProductImageAsync(int id, UploadFileRequest request, string baseUrl, string schema, string host)
+        {
+            var product = await _unitOfWork.Products.GetByIdAsync(id);
+            if (product == null) return GeneralResult<string>.NotFound("Product not found");
+
+            var result = await _fileService.UploadFileAsync(request, baseUrl, schema, host);
+
+            if (result.IsSuccess)
+            {
+                // Delete old image if exists
+                if (!string.IsNullOrEmpty(product.ImageUrl))
+                {
+                    _fileService.DeleteFile(product.ImageUrl, baseUrl);
+                }
+
+                product.ImageUrl = result.Data;
+                await _unitOfWork.SaveChangesAsync();
+            }
+
+            return result;
         }
     }
 }

@@ -2,7 +2,8 @@ namespace SevenCrepee.Application.DTOs
 {
     public class CreateAreaDto
     {
-        public string Name { get; set; } = string.Empty;
+        public string NameAr { get; set; } = string.Empty;
+        public string NameEn { get; set; } = string.Empty;
         public decimal ShippingPrice { get; set; }
     }
 }

@@ -10,6 +10,7 @@ namespace SevenCrepee.Application.Abstraction
         Task<GeneralResult<CategoryDto>> GetByIdAsync(int id);
         Task<GeneralResult<CategoryDto>> CreateAsync(CreateCategoryDto createCategoryDto);
         Task<GeneralResult> UpdateAsync(int id, UpdateCategoryDto updateCategoryDto);
+        Task<GeneralResult<string>> UpdateCategoryImageAsync(int id, UploadFileRequest request, string baseUrl, string schema, string host);
         Task<GeneralResult> DeleteAsync(int id);
     }
 }

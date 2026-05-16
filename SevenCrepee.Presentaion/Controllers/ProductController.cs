@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using SevenCrepee.Application;
 using SevenCrepee.Application.Abstraction;
@@ -12,9 +13,12 @@ namespace SevenCrepee.Presentaion.Controllers
     public class ProductController : ControllerBase
     {
         private readonly IProductService _productService;
-        public ProductController(IProductService productService)
+        private readonly IWebHostEnvironment _env;
+
+        public ProductController(IProductService productService, IWebHostEnvironment env)
         {
             _productService = productService;
+            _env = env;
         }
 
         [HttpGet]
@@ -61,5 +65,17 @@ namespace SevenCrepee.Presentaion.Controllers
             var result = await _productService.DeleteProductAsync(id);
             return result.IsSuccess ? Ok(result) : NotFound(result);
         }
+
+        [HttpPost("{id}/image")]
+        [Authorize(Roles = RoleConstants.Admin)]
+        public async Task<IActionResult> UpdateImage(int id, [FromForm] UploadFileRequest request)
+        {
+            var schema = Request.Scheme;
+            var host = Request.Host.Value;
+            var baseUrl = _env.WebRootPath;
+
+            var result = await _productService.UpdateProductImageAsync(id, request, baseUrl, schema, host);
+            return result.IsSuccess ? Ok(result) : BadRequest(result);
+        }
     }
-}
+}

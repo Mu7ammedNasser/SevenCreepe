@@ -12,7 +12,11 @@ namespace SevenCreppe.Infrastructure.Persistence.Configurations
 
             builder.HasKey(x => x.Id);
 
-            builder.Property(x => x.Name)
+            builder.Property(x => x.NameAr)
+                .IsRequired()
+                .HasMaxLength(200);
+
+            builder.Property(x => x.NameEn)
                 .IsRequired()
                 .HasMaxLength(200);
 
@@ -26,33 +30,33 @@ namespace SevenCreppe.Infrastructure.Persistence.Configurations
             builder.HasMany(x => x.Orders)
                 .WithOne(o => o.Area)
                 .HasForeignKey(o => o.AreaId)
-                .OnDelete(DeleteBehavior.Restrict); // Don't cascade delete orders if an area is deleted
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasData(
-                new Area { Id = 1, Name = "مترو سيتي", ShippingPrice = 10m, IsActive = true },
-                new Area { Id = 2, Name = "شارع الانصاري والمستقبل", ShippingPrice = 15m, IsActive = true },
-                new Area { Id = 3, Name = "شارع مكة", ShippingPrice = 25m, IsActive = true },
-                new Area { Id = 4, Name = "تقسيم شمال سيناء", ShippingPrice = 25m, IsActive = true },
-                new Area { Id = 5, Name = "الشطر السادس والشطر السابع والشطر التامن والشطرالعاشر", ShippingPrice = 30m, IsActive = true },
-                new Area { Id = 6, Name = "المعراج العلوي", ShippingPrice = 30m, IsActive = true },
-                new Area { Id = 7, Name = "المعراج السفلي", ShippingPrice = 35m, IsActive = true },
-                new Area { Id = 8, Name = "بيتشو", ShippingPrice = 35m, IsActive = true },
-                new Area { Id = 9, Name = "تيجان", ShippingPrice = 35m, IsActive = true },
-                new Area { Id = 10, Name = "بفاريا", ShippingPrice = 40m, IsActive = true },
-                new Area { Id = 11, Name = "تبارك", ShippingPrice = 40m, IsActive = true },
-                new Area { Id = 12, Name = "نادي وادي دجله", ShippingPrice = 30m, IsActive = true },
-                new Area { Id = 13, Name = "شارع الزهراء الرائيسي", ShippingPrice = 30m, IsActive = true },
-                new Area { Id = 14, Name = "شارع الجزاير", ShippingPrice = 45m, IsActive = true },
-                new Area { Id = 15, Name = "صقر", ShippingPrice = 45m, IsActive = true },
-                new Area { Id = 16, Name = "دجله", ShippingPrice = 40m, IsActive = true },
-                new Area { Id = 17, Name = "نيركو", ShippingPrice = 35m, IsActive = true },
-                new Area { Id = 18, Name = "سكنات المعادي", ShippingPrice = 40m, IsActive = true },
-                new Area { Id = 19, Name = "السعادة", ShippingPrice = 35m, IsActive = true },
-                new Area { Id = 20, Name = "جراند سيتي", ShippingPrice = 35m, IsActive = true },
-                new Area { Id = 21, Name = "اشجار دارنا", ShippingPrice = 35m, IsActive = true },
-                new Area { Id = 22, Name = "شارع النصر", ShippingPrice = 40m, IsActive = true },
-                new Area { Id = 23, Name = "الاسلكي", ShippingPrice = 40m, IsActive = true },
-                new Area { Id = 24, Name = "امداد الامل", ShippingPrice = 35m, IsActive = true }
+                new Area { Id = 1, NameAr = "مترو سيتي", NameEn = "Metro City", ShippingPrice = 10m, IsActive = true },
+                new Area { Id = 2, NameAr = "شارع الانصاري والمستقبل", NameEn = "Al-Ansari and Al-Mustaqbal St.", ShippingPrice = 15m, IsActive = true },
+                new Area { Id = 3, NameAr = "شارع مكة", NameEn = "Mecca St.", ShippingPrice = 25m, IsActive = true },
+                new Area { Id = 4, NameAr = "تقسيم شمال سيناء", NameEn = "North Sinai Division", ShippingPrice = 25m, IsActive = true },
+                new Area { Id = 5, NameAr = "الشطر السادس والشطر السابع والشطر التامن والشطرالعاشر", NameEn = "Sector 6, 7, 8 and 10", ShippingPrice = 30m, IsActive = true },
+                new Area { Id = 6, NameAr = "المعراج العلوي", NameEn = "Upper Maaraj", ShippingPrice = 30m, IsActive = true },
+                new Area { Id = 7, NameAr = "المعراج السفلي", NameEn = "Lower Maaraj", ShippingPrice = 35m, IsActive = true },
+                new Area { Id = 8, NameAr = "بيتشو", NameEn = "Beacho", ShippingPrice = 35m, IsActive = true },
+                new Area { Id = 9, NameAr = "تيجان", NameEn = "Tijan", ShippingPrice = 35m, IsActive = true },
+                new Area { Id = 10, NameAr = "بفاريا", NameEn = "Bavaria", ShippingPrice = 40m, IsActive = true },
+                new Area { Id = 11, NameAr = "تبارك", NameEn = "Tabarak", ShippingPrice = 40m, IsActive = true },
+                new Area { Id = 12, NameAr = "نادي وادي دجله", NameEn = "Wadi Degla Club", ShippingPrice = 30m, IsActive = true },
+                new Area { Id = 13, NameAr = "شارع الزهراء الرائيسي", NameEn = "Zahraa Main St.", ShippingPrice = 30m, IsActive = true },
+                new Area { Id = 14, NameAr = "شارع الجزاير", NameEn = "Algeria St.", ShippingPrice = 45m, IsActive = true },
+                new Area { Id = 15, NameAr = "صقر", NameEn = "Sakr", ShippingPrice = 45m, IsActive = true },
+                new Area { Id = 16, NameAr = "دجله", NameEn = "Degla", ShippingPrice = 40m, IsActive = true },
+                new Area { Id = 17, NameAr = "نيركو", NameEn = "Nerco", ShippingPrice = 35m, IsActive = true },
+                new Area { Id = 18, NameAr = "سكنات المعادي", NameEn = "Maadi Housing", ShippingPrice = 40m, IsActive = true },
+                new Area { Id = 19, NameAr = "السعادة", NameEn = "El Saada", ShippingPrice = 35m, IsActive = true },
+                new Area { Id = 20, NameAr = "جراند سيتي", NameEn = "Grand City", ShippingPrice = 35m, IsActive = true },
+                new Area { Id = 21, NameAr = "اشجار دارنا", NameEn = "Ashgar Darna", ShippingPrice = 35m, IsActive = true },
+                new Area { Id = 22, NameAr = "شارع النصر", NameEn = "El Nasr St.", ShippingPrice = 40m, IsActive = true },
+                new Area { Id = 23, NameAr = "الاسلكي", NameEn = "Laselky", ShippingPrice = 40m, IsActive = true },
+                new Area { Id = 24, NameAr = "امداد الامل", NameEn = "Emdad Al-Amal", ShippingPrice = 35m, IsActive = true }
             );
         }
     }

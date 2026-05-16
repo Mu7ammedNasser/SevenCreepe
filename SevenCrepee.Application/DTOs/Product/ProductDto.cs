@@ -1,4 +1,4 @@
-﻿using SevenCrepee.Application.DTOs;
+using SevenCrepee.Application.DTOs;
 
 namespace SevenCrepee.Application.DTOs
 {
@@ -13,6 +13,7 @@ namespace SevenCrepee.Application.DTOs
         public int BasePrice { get; set; }
         public bool IsActive { get; set; }
         public bool HasVariants { get; set; }
+        public string? ImageUrl { get; set; }
         public CategoryDto CategoryDto { get; set; } = null!;
         public ICollection<ProductVariantDto> VariantDtos { get; set; } = new HashSet<ProductVariantDto>();
 

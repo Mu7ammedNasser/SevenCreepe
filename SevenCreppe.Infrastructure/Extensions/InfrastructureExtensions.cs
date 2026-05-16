@@ -93,6 +93,7 @@ namespace SevenCreppe.Infrastructure.Extensions
             services.AddScoped<IProductVariantService, ProductVariantService>();
             services.AddScoped<IJwtProvider, JwtProvider>();
             services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IFileService, FileService>();
 
             services.AddHttpContextAccessor();
 

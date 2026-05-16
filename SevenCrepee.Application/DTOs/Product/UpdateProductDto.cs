@@ -1,4 +1,4 @@
-﻿namespace SevenCrepee.Application
+namespace SevenCrepee.Application
 {
     public class UpdateProductDto
     {
@@ -13,6 +13,7 @@
         public bool IsActive { get; set; }
         public bool HasVariants { get; set; }
         public int CategoryId { get; set; }
+        public string? ImageUrl { get; set; }
 
     }
 }

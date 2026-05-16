@@ -1,4 +1,4 @@
-﻿namespace SevenCrepee.Application.DTOs
+namespace SevenCrepee.Application.DTOs
 {
     public class CreateProductDto
     {
@@ -14,6 +14,7 @@
         public bool HasVariants { get; set; }
 
         public int CategoryId { get; set; }
+        public string? ImageUrl { get; set; }
 
     }
 

@@ -1,4 +1,4 @@
-﻿namespace SevenCreepe.Domain
+namespace SevenCreepe.Domain
 {
     public class Product
     {
@@ -11,6 +11,7 @@
         public int BasePrice { get; set; }
         public bool IsActive { get; set; }
         public bool HasVariants { get; set; }
+        public string? ImageUrl { get; set; }
 
         // relations
         public int CategoryId { get; set; }
