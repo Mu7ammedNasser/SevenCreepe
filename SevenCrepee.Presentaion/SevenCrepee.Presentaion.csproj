@@ -19,10 +19,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Extesions\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\SevenCrepee.Application\SevenCrepee.Application.csproj" />
     <ProjectReference Include="..\SevenCreppe.Infrastructure\SevenCreppe.Infrastructure.csproj" />
   </ItemGroup>
