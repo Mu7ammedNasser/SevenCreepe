@@ -13,15 +13,18 @@ namespace SevenCrepee.Application.Servises
         private readonly IUnitOfWork _unitOfWork;
         private readonly IValidator<CreateCategoryDto> _createValidator;
         private readonly IValidator<UpdateCategoryDto> _updateValidator;
+        private readonly IFileService _fileService;
 
         public CategoryService(
             IUnitOfWork unitOfWork,
             IValidator<CreateCategoryDto> createValidator,
-            IValidator<UpdateCategoryDto> updateValidator)
+            IValidator<UpdateCategoryDto> updateValidator,
+            IFileService fileService)
         {
             _unitOfWork = unitOfWork;
             _createValidator = createValidator;
             _updateValidator = updateValidator;
+            _fileService = fileService;
         }
 
         public async Task<GeneralResult<IEnumerable<CategoryDto>>> GetAllAsync()
@@ -103,6 +106,29 @@ namespace SevenCrepee.Application.Servises
                 return GeneralResult.Success("Category deleted (deactivated) successfully.");
 
             return GeneralResult.Failure("Failed to delete (deactivate) category.");
+        }
+
+        public async Task<GeneralResult<string>> UpdateCategoryImageAsync(int id, UploadFileRequest request, string baseUrl, string schema, string host)
+        {
+            var category = await _unitOfWork.Categories.GetByIdAsync(id);
+            if (category == null || !category.IsActive)
+                return GeneralResult<string>.NotFound("Category not found");
+
+            var result = await _fileService.UploadFileAsync(request, baseUrl, schema, host);
+
+            if (result.IsSuccess)
+            {
+                // Delete old image if exists
+                if (!string.IsNullOrEmpty(category.ImageUrl))
+                {
+                    _fileService.DeleteFile(category.ImageUrl, baseUrl);
+                }
+
+                category.ImageUrl = result.Data;
+                await _unitOfWork.SaveChangesAsync();
+            }
+
+            return result;
         }
     }
 }

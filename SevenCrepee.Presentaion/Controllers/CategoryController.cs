@@ -14,10 +14,12 @@ namespace SevenCrepee.Presentaion.Controllers
     public class CategoryController : ControllerBase
     {
         private readonly ICategoryService _categoryService;
+        private readonly IWebHostEnvironment _env;
 
-        public CategoryController(ICategoryService categoryService)
+        public CategoryController(ICategoryService categoryService, IWebHostEnvironment env)
         {
             _categoryService = categoryService;
+            _env = env;
         }
 
         [HttpGet]
@@ -61,6 +63,18 @@ namespace SevenCrepee.Presentaion.Controllers
             var result = await _categoryService.DeleteAsync(id);
             if (!result.IsSuccess) return NotFound(result);
             return Ok(result);
+        }
+
+        [HttpPost("{id}/image")]
+        [Authorize(Roles = RoleConstants.Admin)]
+        public async Task<IActionResult> UpdateImage(int id, [FromForm] UploadFileRequest request)
+        {
+            var schema = Request.Scheme;
+            var host = Request.Host.Value;
+            var baseUrl = _env.WebRootPath;
+
+            var result = await _categoryService.UpdateCategoryImageAsync(id, request, baseUrl, schema, host);
+            return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
     }
 }

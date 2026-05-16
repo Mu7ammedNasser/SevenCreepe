@@ -17,10 +17,10 @@ namespace SevenCrepee.Application.Servises
 
         public async Task<GeneralResult<int>> CreateAsync(CreateAreaDto createAreaDto)
         {
-            var areaIsExist = await _unitOfWork.Areas.GetAsync(filter: a => a.Name.Equals(createAreaDto.Name));
+            var areaIsExist = await _unitOfWork.Areas.GetAsync(filter: a => a.NameAr.Equals(createAreaDto.NameAr) || a.NameEn.Equals(createAreaDto.NameEn));
             
             if(areaIsExist != null)
-                return GeneralResult<int>.Failure("Area with the same name already exists.");
+                return GeneralResult<int>.Failure("Area with the same name already exists (Arabic or English).");
             
             var area = createAreaDto.Adapt<Area>();
 
@@ -71,11 +71,11 @@ namespace SevenCrepee.Application.Servises
                 return GeneralResult.NotFound("Area not found");
             }
 
-            var areaIsExist = await _unitOfWork.Areas.GetAsync(filter: a => a.Name.Equals(updateAreaDto.Name) && a.Id != id);
+            var areaIsExist = await _unitOfWork.Areas.GetAsync(filter: a => (a.NameAr.Equals(updateAreaDto.NameAr) || a.NameEn.Equals(updateAreaDto.NameEn)) && a.Id != id);
            
             if(areaIsExist != null)
             {
-                return GeneralResult.Failure("Area with the same name already exists.");
+                return GeneralResult.Failure("Area with the same name already exists (Arabic or English).");
             }
 
 

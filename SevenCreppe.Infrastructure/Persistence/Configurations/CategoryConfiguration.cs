@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SevenCreepe.Domain;
 
@@ -28,6 +28,9 @@ namespace SevenCreppe.Infrastructure
 
             builder.Property(x => x.IsActive)
                        .IsRequired();
+
+            builder.Property(x => x.ImageUrl)
+                   .HasMaxLength(500);
 
             builder.HasMany(x => x.Products)
                        .WithOne(x => x.Category)

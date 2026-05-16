@@ -6,6 +6,7 @@ namespace SevenCrepee.Application.DTOs
         public string? DescriptionEn { get; set; }
         public string NameAr { get; set; } = string.Empty;
         public string? DescriptionAr { get; set; }
+        public string? ImageUrl { get; set; }
 
     }
 }

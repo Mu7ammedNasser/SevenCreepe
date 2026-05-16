@@ -133,7 +133,8 @@ namespace SevenCrepee.Application.Servises
                 CustomerName = order.CustomerName,
                 PhoneNumber = order.PhoneNumber,
                 AreaId = order.AreaId,
-                AreaName = order.Area?.Name ?? string.Empty,
+                AreaNameEn = order.Area?.NameEn ?? string.Empty,
+                AreaNameAr = order.Area?.NameAr ?? string.Empty,
                 Items = order.OrderItems.Select(oi => new OrderItemDto
                 {
                     Id = oi.Id,

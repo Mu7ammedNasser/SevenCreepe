@@ -146,7 +146,12 @@ namespace SevenCreppe.Infrastructure.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<string>("Name")
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NameEn")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
@@ -163,168 +168,192 @@ namespace SevenCreppe.Infrastructure.Migrations
                         {
                             Id = 1,
                             IsActive = true,
-                            Name = "مترو سيتي",
+                            NameAr = "مترو سيتي",
+                            NameEn = "Metro City",
                             ShippingPrice = 10m
                         },
                         new
                         {
                             Id = 2,
                             IsActive = true,
-                            Name = "شارع الانصاري والمستقبل",
+                            NameAr = "شارع الانصاري والمستقبل",
+                            NameEn = "Al-Ansari and Al-Mustaqbal St.",
                             ShippingPrice = 15m
                         },
                         new
                         {
                             Id = 3,
                             IsActive = true,
-                            Name = "شارع مكة",
+                            NameAr = "شارع مكة",
+                            NameEn = "Mecca St.",
                             ShippingPrice = 25m
                         },
                         new
                         {
                             Id = 4,
                             IsActive = true,
-                            Name = "تقسيم شمال سيناء",
+                            NameAr = "تقسيم شمال سيناء",
+                            NameEn = "North Sinai Division",
                             ShippingPrice = 25m
                         },
                         new
                         {
                             Id = 5,
                             IsActive = true,
-                            Name = "الشطر السادس والشطر السابع والشطر التامن والشطرالعاشر",
+                            NameAr = "الشطر السادس والشطر السابع والشطر التامن والشطرالعاشر",
+                            NameEn = "Sector 6, 7, 8 and 10",
                             ShippingPrice = 30m
                         },
                         new
                         {
                             Id = 6,
                             IsActive = true,
-                            Name = "المعراج العلوي",
+                            NameAr = "المعراج العلوي",
+                            NameEn = "Upper Maaraj",
                             ShippingPrice = 30m
                         },
                         new
                         {
                             Id = 7,
                             IsActive = true,
-                            Name = "المعراج السفلي",
+                            NameAr = "المعراج السفلي",
+                            NameEn = "Lower Maaraj",
                             ShippingPrice = 35m
                         },
                         new
                         {
                             Id = 8,
                             IsActive = true,
-                            Name = "بيتشو",
+                            NameAr = "بيتشو",
+                            NameEn = "Beacho",
                             ShippingPrice = 35m
                         },
                         new
                         {
                             Id = 9,
                             IsActive = true,
-                            Name = "تيجان",
+                            NameAr = "تيجان",
+                            NameEn = "Tijan",
                             ShippingPrice = 35m
                         },
                         new
                         {
                             Id = 10,
                             IsActive = true,
-                            Name = "بفاريا",
+                            NameAr = "بفاريا",
+                            NameEn = "Bavaria",
                             ShippingPrice = 40m
                         },
                         new
                         {
                             Id = 11,
                             IsActive = true,
-                            Name = "تبارك",
+                            NameAr = "تبارك",
+                            NameEn = "Tabarak",
                             ShippingPrice = 40m
                         },
                         new
                         {
                             Id = 12,
                             IsActive = true,
-                            Name = "نادي وادي دجله",
+                            NameAr = "نادي وادي دجله",
+                            NameEn = "Wadi Degla Club",
                             ShippingPrice = 30m
                         },
                         new
                         {
                             Id = 13,
                             IsActive = true,
-                            Name = "شارع الزهراء الرائيسي",
+                            NameAr = "شارع الزهراء الرائيسي",
+                            NameEn = "Zahraa Main St.",
                             ShippingPrice = 30m
                         },
                         new
                         {
                             Id = 14,
                             IsActive = true,
-                            Name = "شارع الجزاير",
+                            NameAr = "شارع الجزاير",
+                            NameEn = "Algeria St.",
                             ShippingPrice = 45m
                         },
                         new
                         {
                             Id = 15,
                             IsActive = true,
-                            Name = "صقر",
+                            NameAr = "صقر",
+                            NameEn = "Sakr",
                             ShippingPrice = 45m
                         },
                         new
                         {
                             Id = 16,
                             IsActive = true,
-                            Name = "دجله",
+                            NameAr = "دجله",
+                            NameEn = "Degla",
                             ShippingPrice = 40m
                         },
                         new
                         {
                             Id = 17,
                             IsActive = true,
-                            Name = "نيركو",
+                            NameAr = "نيركو",
+                            NameEn = "Nerco",
                             ShippingPrice = 35m
                         },
                         new
                         {
                             Id = 18,
                             IsActive = true,
-                            Name = "سكنات المعادي",
+                            NameAr = "سكنات المعادي",
+                            NameEn = "Maadi Housing",
                             ShippingPrice = 40m
                         },
                         new
                         {
                             Id = 19,
                             IsActive = true,
-                            Name = "السعادة",
+                            NameAr = "السعادة",
+                            NameEn = "El Saada",
                             ShippingPrice = 35m
                         },
                         new
                         {
                             Id = 20,
                             IsActive = true,
-                            Name = "جراند سيتي",
+                            NameAr = "جراند سيتي",
+                            NameEn = "Grand City",
                             ShippingPrice = 35m
                         },
                         new
                         {
                             Id = 21,
                             IsActive = true,
-                            Name = "اشجار دارنا",
+                            NameAr = "اشجار دارنا",
+                            NameEn = "Ashgar Darna",
                             ShippingPrice = 35m
                         },
                         new
                         {
                             Id = 22,
                             IsActive = true,
-                            Name = "شارع النصر",
+                            NameAr = "شارع النصر",
+                            NameEn = "El Nasr St.",
                             ShippingPrice = 40m
                         },
                         new
                         {
                             Id = 23,
                             IsActive = true,
-                            Name = "الاسلكي",
+                            NameAr = "الاسلكي",
+                            NameEn = "Laselky",
                             ShippingPrice = 40m
                         },
                         new
                         {
                             Id = 24,
                             IsActive = true,
-                            Name = "امداد الامل",
+                            NameAr = "امداد الامل",
+                            NameEn = "Emdad Al-Amal",
                             ShippingPrice = 35m
                         });
                 });
@@ -442,6 +471,10 @@ namespace SevenCreppe.Infrastructure.Migrations
                     b.Property<string>("DescriptionEn")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -657,6 +690,10 @@ namespace SevenCreppe.Infrastructure.Migrations
 
                     b.Property<bool>("HasVariants")
                         .HasColumnType("bit");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");

@@ -4,7 +4,8 @@ namespace SevenCrepee.Application.DTOs
 {
     public class OrderDetailsDto : OrderResponseDto
     {
-        public string AreaName { get; set; } = string.Empty;
+        public string AreaNameEn { get; set; } = string.Empty;
+        public string AreaNameAr { get; set; } = string.Empty;
         public ICollection<OrderItemDto> Items { get; set; } = new List<OrderItemDto>();
     }
 
