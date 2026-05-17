@@ -50,7 +50,9 @@ public class KashierPaymentService : IKashierPaymentService
             order = merchantOrderId,
             paymentType = "credit",
 
-            merchantRedirect = "https://example.com/redirect",
+            //merchantRedirect = "https://example.com/redirect",
+            //merchantRedirect = "http://localhost:8080/",
+            merchantRedirect = "https://crumpled-pyramid-domelike.ngrok-free.dev/",
 
             display = "en",
             type = "one-time",
