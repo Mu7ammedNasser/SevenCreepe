@@ -154,19 +154,16 @@ namespace SevenCrepee.Application
                 return GeneralResult<CartDto>.ValidationFailure(errors);
             }
 
-            var cartItem = await _unitOfWork.CartItems.GetAsync(
-                ci => ci.Id == cartItemId && ci.Cart.UserId == userId,
-                trackChanges: true,
-                ci => ci.Cart);
+            var cart = await _unitOfWork.Carts.GetCartWithItemsAsync(userId);
+            if (cart == null)
+                return GeneralResult<CartDto>.Failure("Cart not found.");
+
+            var cartItem = cart.CartItems.FirstOrDefault(ci => ci.Id == cartItemId);
             if (cartItem == null)
                 return GeneralResult<CartDto>.Failure("Cart item not found.");
 
             cartItem.Quantity = request.Quantity;
             await _unitOfWork.SaveChangesAsync();
-
-            var cart = await _unitOfWork.Carts.GetCartWithItemsAsync(userId);
-            if (cart == null)
-                return GeneralResult<CartDto>.Failure("Cart not found.");
 
             return GeneralResult<CartDto>.Success(MapToCartDto(cart), "Cart item updated successfully.");
         }
