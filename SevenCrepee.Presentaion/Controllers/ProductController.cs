@@ -24,6 +24,7 @@ namespace SevenCrepee.Presentaion.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
+            //throw new NotImplementedException();
             var result = await _productService.GetAllProductsAsync();
             return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
