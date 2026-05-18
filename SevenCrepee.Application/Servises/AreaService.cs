@@ -15,35 +15,6 @@ namespace SevenCrepee.Application.Servises
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<GeneralResult<int>> CreateAsync(CreateAreaDto createAreaDto)
-        {
-            var areaIsExist = await _unitOfWork.Areas.GetAsync(filter: a => a.NameAr.Equals(createAreaDto.NameAr) || a.NameEn.Equals(createAreaDto.NameEn));
-            
-            if(areaIsExist != null)
-                return GeneralResult<int>.Failure("Area with the same name already exists (Arabic or English).");
-            
-            var area = createAreaDto.Adapt<Area>();
-
-            _unitOfWork.Areas.Add(area);
-            await _unitOfWork.SaveChangesAsync();
-
-            return GeneralResult<int>.Success(area.Id, "Area created successfully");
-        }
-
-        public async Task<GeneralResult> DeleteAsync(int id)
-        {
-            var area = await _unitOfWork.Areas.GetByIdAsync(id);
-            if (area == null)
-            {
-                return GeneralResult.NotFound("Area not found");
-            }
-
-            _unitOfWork.Areas.Delete(area);
-            await _unitOfWork.SaveChangesAsync();
-
-            return GeneralResult.Success("Area deleted successfully");
-        }
-
         public async Task<GeneralResult<IEnumerable<AreaDto>>> GetAllAsync()
         {
             var areas = await _unitOfWork.Areas.GetAllAsync();
@@ -55,35 +26,68 @@ namespace SevenCrepee.Application.Servises
         {
             var area = await _unitOfWork.Areas.GetByIdAsync(id);
             if (area == null)
-            {
                 return GeneralResult<AreaDto>.NotFound("Area not found");
-            }
 
-            var areaDto = area.Adapt<AreaDto>();
-            return GeneralResult<AreaDto>.Success(areaDto);
+            return GeneralResult<AreaDto>.Success(area.Adapt<AreaDto>());
         }
 
-        public async Task<GeneralResult> UpdateAsync(int id, UpdateAreaDto updateAreaDto)
+        public async Task<GeneralResult<AreaDto>> CreateAsync(CreateAreaDto dto)
+        {
+            var exists = await _unitOfWork.Areas.GetAsync(
+                a => a.NameAr == dto.NameAr || a.NameEn == dto.NameEn);
+
+            if (exists != null)
+                return GeneralResult<AreaDto>.Failure("Area with the same name already exists.");
+
+            var area = dto.Adapt<Area>();
+            _unitOfWork.Areas.Add(area);
+            await _unitOfWork.SaveChangesAsync();
+
+            return GeneralResult<AreaDto>.Success(area.Adapt<AreaDto>(), "Area created successfully.");
+        }
+
+        public async Task<GeneralResult<AreaDto>> UpdateAsync(int id, UpdateAreaDto dto)
         {
             var area = await _unitOfWork.Areas.GetByIdAsync(id);
             if (area == null)
-            {
-                return GeneralResult.NotFound("Area not found");
-            }
+                return GeneralResult<AreaDto>.NotFound("Area not found");
 
-            var areaIsExist = await _unitOfWork.Areas.GetAsync(filter: a => (a.NameAr.Equals(updateAreaDto.NameAr) || a.NameEn.Equals(updateAreaDto.NameEn)) && a.Id != id);
-           
-            if(areaIsExist != null)
-            {
-                return GeneralResult.Failure("Area with the same name already exists (Arabic or English).");
-            }
+            var conflict = await _unitOfWork.Areas.GetAsync(
+                a => (a.NameAr == dto.NameAr || a.NameEn == dto.NameEn) && a.Id != id);
+            if (conflict != null)
+                return GeneralResult<AreaDto>.Failure("Area with the same name already exists.");
 
-
-            updateAreaDto.Adapt(area);
+            area.NameAr = dto.NameAr;
+            area.NameEn = dto.NameEn;
+            area.ShippingPrice = dto.ShippingPrice;
+            area.IsActive = dto.IsActive;
 
             await _unitOfWork.SaveChangesAsync();
+            return GeneralResult<AreaDto>.Success(area.Adapt<AreaDto>(), "Area updated successfully.");
+        }
 
-            return GeneralResult.Success("Area updated successfully");
+        public async Task<GeneralResult> ToggleActiveAsync(int id)
+        {
+            var area = await _unitOfWork.Areas.GetByIdAsync(id);
+            if (area == null)
+                return GeneralResult.NotFound("Area not found");
+
+            area.IsActive = !area.IsActive;
+            await _unitOfWork.SaveChangesAsync();
+
+            var status = area.IsActive ? "activated" : "deactivated";
+            return GeneralResult.Success($"Area {status} successfully.");
+        }
+
+        public async Task<GeneralResult> DeleteAsync(int id)
+        {
+            var area = await _unitOfWork.Areas.GetByIdAsync(id);
+            if (area == null)
+                return GeneralResult.NotFound("Area not found");
+
+            _unitOfWork.Areas.Delete(area);
+            await _unitOfWork.SaveChangesAsync();
+            return GeneralResult.Success("Area deleted successfully.");
         }
     }
 }

@@ -17,47 +17,51 @@ namespace SevenCrepee.Presentaion.Controllers
             _extraService = extraService;
         }
 
+        // Public: active only; Admin: all
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll([FromQuery] bool adminAll = false)
         {
-            var result = await _extraService.GetAllAsync();
-            if (!result.IsSuccess) return NotFound(result);
+            var result = await _extraService.GetAllAsync(adminAll);
             return Ok(result);
         }
 
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetById([FromRoute] int id)
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetById(int id)
         {
             var result = await _extraService.GetByIdAsync(id);
-            if (!result.IsSuccess) return NotFound(result);
-            return Ok(result);
+            return result.IsSuccess ? Ok(result) : NotFound(result);
         }
 
         [HttpPost]
         [Authorize(Roles = RoleConstants.Admin)]
-        public async Task<IActionResult> Create([FromBody] CreateExtraDto createExtraDto)
+        public async Task<IActionResult> Create([FromBody] CreateExtraDto dto)
         {
-            var result = await _extraService.CreateAsync(createExtraDto);
-            if (!result.IsSuccess) return BadRequest(result);
-            return Ok(result);
+            var result = await _extraService.CreateAsync(dto);
+            return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
 
-        [HttpPut("{id}")]
+        [HttpPut("{id:int}")]
         [Authorize(Roles = RoleConstants.Admin)]
-        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] UpdateExtraDto updateExtraDto)
+        public async Task<IActionResult> Update(int id, [FromBody] UpdateExtraDto dto)
         {
-            var result = await _extraService.UpdateAsync(id, updateExtraDto);
-            if (!result.IsSuccess) return BadRequest(result);
-            return Ok(result);
+            var result = await _extraService.UpdateAsync(id, dto);
+            return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
 
-        [HttpDelete("{id}")]
+        [HttpPatch("{id:int}/toggle")]
         [Authorize(Roles = RoleConstants.Admin)]
-        public async Task<IActionResult> Delete([FromRoute] int id)
+        public async Task<IActionResult> ToggleActive(int id)
+        {
+            var result = await _extraService.ToggleActiveAsync(id);
+            return result.IsSuccess ? Ok(result) : NotFound(result);
+        }
+
+        [HttpDelete("{id:int}")]
+        [Authorize(Roles = RoleConstants.Admin)]
+        public async Task<IActionResult> Delete(int id)
         {
             var result = await _extraService.DeleteAsync(id);
-            if (!result.IsSuccess) return NotFound(result);
-            return Ok(result);
+            return result.IsSuccess ? Ok(result) : NotFound(result);
         }
     }
 }

@@ -8,8 +8,9 @@ namespace SevenCrepee.Application.Abstraction
     {
         Task<GeneralResult<IEnumerable<AreaDto>>> GetAllAsync();
         Task<GeneralResult<AreaDto>> GetByIdAsync(int id);
-        Task<GeneralResult<int>> CreateAsync(CreateAreaDto createAreaDto);
-        Task<GeneralResult> UpdateAsync(int id, UpdateAreaDto updateAreaDto);
+        Task<GeneralResult<AreaDto>> CreateAsync(CreateAreaDto createAreaDto);
+        Task<GeneralResult<AreaDto>> UpdateAsync(int id, UpdateAreaDto updateAreaDto);
+        Task<GeneralResult> ToggleActiveAsync(int id);
         Task<GeneralResult> DeleteAsync(int id);
     }
 }

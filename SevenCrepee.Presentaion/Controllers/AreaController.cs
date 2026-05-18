@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using SevenCrepee.Application.Abstraction;
 using SevenCrepee.Application.Constants;
 using SevenCrepee.Application.DTOs;
-using System.Threading.Tasks;
 
 namespace SevenCrepee.Presentaion.Controllers
 {
@@ -25,12 +24,11 @@ namespace SevenCrepee.Presentaion.Controllers
             return Ok(result);
         }
 
-        [HttpGet("{id}")]
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
             var result = await _areaService.GetByIdAsync(id);
-            if (!result.IsSuccess) return NotFound(result);
-            return Ok(result);
+            return result.IsSuccess ? Ok(result) : NotFound(result);
         }
 
         [HttpPost]
@@ -38,26 +36,31 @@ namespace SevenCrepee.Presentaion.Controllers
         public async Task<IActionResult> Create([FromBody] CreateAreaDto dto)
         {
             var result = await _areaService.CreateAsync(dto);
-            if (!result.IsSuccess) return BadRequest(result);
-            return Ok(result);
+            return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
 
-        [HttpPut("{id}")]
+        [HttpPut("{id:int}")]
         [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateAreaDto dto)
         {
             var result = await _areaService.UpdateAsync(id, dto);
-            if (!result.IsSuccess) return BadRequest(result);
-            return Ok(result);
+            return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
 
-        [HttpDelete("{id}")]
+        [HttpPatch("{id:int}/toggle")]
+        [Authorize(Roles = RoleConstants.Admin)]
+        public async Task<IActionResult> ToggleActive(int id)
+        {
+            var result = await _areaService.ToggleActiveAsync(id);
+            return result.IsSuccess ? Ok(result) : NotFound(result);
+        }
+
+        [HttpDelete("{id:int}")]
         [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> Delete(int id)
         {
             var result = await _areaService.DeleteAsync(id);
-            if (!result.IsSuccess) return BadRequest(result);
-            return Ok(result);
+            return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
     }
 }

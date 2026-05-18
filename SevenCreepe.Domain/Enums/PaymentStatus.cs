@@ -5,6 +5,7 @@ namespace SevenCreepe.Domain
         Pending,
         Paid,
         Failed,
-        Refunded
+        Refunded,
+        CashOnDelivery
     }
 }

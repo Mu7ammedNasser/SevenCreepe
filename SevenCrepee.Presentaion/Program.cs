@@ -12,11 +12,26 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCors(options =>
 {
+    // General API policy (REST endpoints)
     options.AddPolicy("AllowAll", policy =>
     {
         policy.AllowAnyOrigin()
-        .AllowAnyMethod()
-        .AllowAnyHeader();
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+
+    // SignalR needs AllowCredentials, which requires specific origins (not wildcard)
+    options.AddPolicy("SignalRPolicy", policy =>
+    {
+        policy.WithOrigins(
+                  "http://localhost:8080",
+                  "http://localhost:3000",
+                  "https://7-creepe.runasp.net",
+                  "https://admin.7creepe.com"   // add your production admin domain if different
+              )
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .AllowCredentials();
     });
 });
 
@@ -53,7 +68,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapHub<OrderHub>("/orderHub");
+app.MapHub<OrderHub>("/orderHub").RequireCors("SignalRPolicy");
 
 // Automatic Database Migration on Startup (Only on Server)
 if (!app.Environment.IsDevelopment())

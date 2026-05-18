@@ -16,5 +16,6 @@ namespace SevenCrepee.Application.DTOs
         public string CustomerName { get; set; } = string.Empty;
         public string PhoneNumber { get; set; } = string.Empty;
         public int AreaId { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 }

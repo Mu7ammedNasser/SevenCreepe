@@ -77,22 +77,28 @@ namespace SevenCrepee.Presentaion.Controllers
             if (payload?.Data == null)
                 return BadRequest("Invalid Payload");
 
-            if (payload.Event == "pay" && payload.Data.Status == "SUCCESS")
+            if (payload.Event == "pay")
             {
                 if (int.TryParse(payload.Data.MerchantOrderId.Split('-')[0], out int orderId))
                 {
                     var order = await _unitOfWork.Orders.GetByIdAsync(orderId);
-                    if (order != null)
+                    if (order == null)
+                    {
+                        _logger.LogWarning("❌ Order {OrderId} not found in DB.", orderId);
+                        return Ok();
+                    }
+
+                    if (payload.Data.Status == "SUCCESS")
                     {
                         order.PaymentStatus = PaymentStatus.Paid;
-                        order.Status = OrderStatus.Preparing;
+                        order.Status = OrderStatus.Pending;
+
+                        // Clear the cart on successful online payment
                         var cart = await _unitOfWork.Carts.GetCartWithItemsAsync(order.UserId);
-
-
                         if (cart?.CartItems?.Count > 0)
                             _unitOfWork.CartItems.DeleteRange(cart.CartItems);
+
                         await _unitOfWork.SaveChangesAsync();
-                        _logger.LogInformation("✅ Order {OrderId} marked as Paid.", orderId);
                         _logger.LogInformation("✅ Order {OrderId} marked as Paid.", orderId);
 
                         var orderDto = new OrderResponseDto
@@ -108,15 +114,28 @@ namespace SevenCrepee.Presentaion.Controllers
                             ShippingAddress = order.ShippingAddress,
                             CustomerName = order.CustomerName,
                             PhoneNumber = order.PhoneNumber,
-                            AreaId = order.AreaId
+                            AreaId = order.AreaId,
+                            CreatedAt = order.CreatedAt
                         };
 
-                        
+                        // Notify admin: new confirmed online order
                         await _orderHubContext.Clients.All.SendAsync("ReceiveNewOrder", orderDto);
+                        // Also fire a dedicated event so the UI can show a "Payment Received" toast
+                        await _orderHubContext.Clients.All.SendAsync("PaymentPaid", new { orderId, customerName = order.CustomerName });
                     }
                     else
                     {
-                        _logger.LogWarning("❌ Order {OrderId} not found in DB.", orderId);
+                        // Payment failed — mark it so admin can see
+                        order.PaymentStatus = PaymentStatus.Failed;
+                        await _unitOfWork.SaveChangesAsync();
+                        _logger.LogWarning("❌ Payment failed for Order {OrderId}. Status: {Status}", orderId, payload.Data.Status);
+
+                        await _orderHubContext.Clients.All.SendAsync("PaymentFailed", new
+                        {
+                            orderId,
+                            customerName = order.CustomerName,
+                            status = payload.Data.Status
+                        });
                     }
                 }
             }

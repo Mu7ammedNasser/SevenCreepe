@@ -1,4 +1,4 @@
-﻿using MapsterMapper;
+using MapsterMapper;
 using SevenCreepe.Domain;
 using SevenCreepe.Domain.Repositories;
 using SevenCrepee.Application.Abstraction;
@@ -15,115 +15,91 @@ namespace SevenCrepee.Application.Servises
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
-
         }
-        public async Task<GeneralResult<ProductVariantDto>> CreateProductVariantAsync(CreateProductVariantDto createProductVariantDto)
+
+        public async Task<GeneralResult<IEnumerable<ProductVariantDto>>> GetAllProductVariantsAsync(int? productId = null)
         {
-            try
-            {
-                var existProduct = await _unitOfWork.Products.GetByIdAsync(createProductVariantDto.ProductId);
-                if (existProduct == null)
-                {
-                    return GeneralResult<ProductVariantDto>.NotFound($"product with Id {createProductVariantDto.ProductId} not Exist.");
-                }
-                var productVariant = _mapper.Map<ProductVariant>(createProductVariantDto);
-                _unitOfWork.ProductVariants.Add(productVariant);
-                await _unitOfWork.SaveChangesAsync();
+            var variants = productId.HasValue
+                ? await _unitOfWork.ProductVariants.GetAllAsync(v => v.ProductId == productId.Value)
+                : await _unitOfWork.ProductVariants.GetAllAsync();
 
-                var result = _mapper.Map<ProductVariantDto>(productVariant);
+            if (!variants.Any())
+                return GeneralResult<IEnumerable<ProductVariantDto>>.Success(
+                    Enumerable.Empty<ProductVariantDto>(), "No variants found.");
 
-                return GeneralResult<ProductVariantDto>.Success(result, "Product variant created successfully.");
-
-            }
-            catch (Exception ex)
-            {
-                return GeneralResult<ProductVariantDto>.Failure($"Error creating product variant: {ex.Message}");
-            }
+            var dtos = _mapper.Map<IEnumerable<ProductVariantDto>>(variants);
+            return GeneralResult<IEnumerable<ProductVariantDto>>.Success(dtos, "Variants retrieved successfully.");
         }
-
-        public async Task<GeneralResult> DeleteProductVariantAsync(int id)
-        {
-            try
-            {
-                var productVariant = await _unitOfWork.ProductVariants.GetByIdAsync(id);
-                if (productVariant == null)
-                {
-                    return GeneralResult.NotFound($"Product variant with Id {id} not found.");
-                }
-                _unitOfWork.ProductVariants.Delete(productVariant);
-                await _unitOfWork.SaveChangesAsync();
-                return GeneralResult.Success("Product variant deleted successfully.");
-
-            }
-            catch
-            {
-                return GeneralResult<GeneralResult>.Failure($"Error Deleting the product variant with Id {id}");
-            }
-        }
-
-        public async Task<GeneralResult<IEnumerable<ProductVariantDto>>> GetAllProductVariantsAsync()
-        {
-            try
-            {
-                var productVariants = await _unitOfWork.ProductVariants.GetAllAsync();
-                if (!productVariants.Any())
-                {
-                    return GeneralResult<IEnumerable<ProductVariantDto>>.NotFound("No product variants found.");
-                }
-                var resultDto = _mapper.Map<IEnumerable<ProductVariantDto>>(productVariants);
-
-                return GeneralResult<IEnumerable<ProductVariantDto>>.Success(resultDto, "Product variants retrieved successfully.");
-
-            }
-            catch (Exception ex)
-            {
-                return GeneralResult<IEnumerable<ProductVariantDto>>.Failure($"Error retrieving product variants: {ex.Message}");
-            }
-
-        }
-
 
         public async Task<GeneralResult<ProductVariantDto>> GetProductVariantByIdAsync(int id)
         {
-            try
-            {
-                var productVariant = await _unitOfWork.ProductVariants.GetByIdAsync(id);
-                if (productVariant == null)
-                {
-                    return GeneralResult<ProductVariantDto>.NotFound($"Product variant with Id {id} not found.");
-                }
-                var resultDto = _mapper.Map<ProductVariantDto>(productVariant);
-                return GeneralResult<ProductVariantDto>.Success(resultDto, "Product variant retrieved successfully.");
+            var variant = await _unitOfWork.ProductVariants.GetByIdAsync(id);
+            if (variant == null)
+                return GeneralResult<ProductVariantDto>.NotFound($"Variant with ID {id} not found.");
 
-            }
-            catch (Exception ex)
-            {
-                return GeneralResult<ProductVariantDto>.Failure($"Error retrieving product variant: {ex.Message}");
-            }
+            return GeneralResult<ProductVariantDto>.Success(
+                _mapper.Map<ProductVariantDto>(variant), "Variant retrieved.");
+        }
+
+        public async Task<GeneralResult<ProductVariantDto>> CreateProductVariantAsync(CreateProductVariantDto dto)
+        {
+            var product = await _unitOfWork.Products.GetByIdAsync(dto.ProductId);
+            if (product == null)
+                return GeneralResult<ProductVariantDto>.NotFound($"Product with ID {dto.ProductId} not found.");
+
+            var variant = _mapper.Map<ProductVariant>(dto);
+            _unitOfWork.ProductVariants.Add(variant);
+            await _unitOfWork.SaveChangesAsync();
+
+            return GeneralResult<ProductVariantDto>.Success(
+                _mapper.Map<ProductVariantDto>(variant), "Variant created successfully.");
         }
 
         public async Task<GeneralResult<ProductVariantDto>> UpdateProductVariantAsync(int id, UpdateProductVariantDto dto)
         {
-            try
-            {
-                var existProductVariant = await _unitOfWork.ProductVariants.GetByIdAsync(id);
-                if (existProductVariant == null)
-                {
-                    return GeneralResult<ProductVariantDto>.NotFound($"Product variant with Id {id} not found.");
-                }
+            var variant = await _unitOfWork.ProductVariants.GetByIdAsync(id);
+            if (variant == null)
+                return GeneralResult<ProductVariantDto>.NotFound($"Variant with ID {id} not found.");
 
-                // Map the updated properties from the DTO to the existing product variant entity
-                _mapper.Map(dto, existProductVariant);
+            var product = await _unitOfWork.Products.GetByIdAsync(dto.ProductId);
+            if (product == null)
+                return GeneralResult<ProductVariantDto>.NotFound($"Product with ID {dto.ProductId} not found.");
 
-                await _unitOfWork.SaveChangesAsync();
-                var resultDto = _mapper.Map<ProductVariantDto>(existProductVariant);
-                return GeneralResult<ProductVariantDto>.Success(resultDto, "Product variant updated successfully.");
+            variant.NameEn = dto.NameEn;
+            variant.NameAr = dto.NameAr;
+            variant.DescriptionEn = dto.DescriptionEn;
+            variant.DescriptionAr = dto.DescriptionAr;
+            variant.Price = dto.Price;
+            variant.IsActive = dto.IsActive;
+            variant.ProductId = dto.ProductId;
 
-            }
-            catch (Exception ex)
-            {
-                return GeneralResult<ProductVariantDto>.Failure($"Error updating product variant: {ex.Message}");
-            }
+            await _unitOfWork.SaveChangesAsync();
+            return GeneralResult<ProductVariantDto>.Success(
+                _mapper.Map<ProductVariantDto>(variant), "Variant updated successfully.");
+        }
+
+        public async Task<GeneralResult> ToggleActiveAsync(int id)
+        {
+            var variant = await _unitOfWork.ProductVariants.GetByIdAsync(id);
+            if (variant == null)
+                return GeneralResult.NotFound($"Variant with ID {id} not found.");
+
+            variant.IsActive = !variant.IsActive;
+            await _unitOfWork.SaveChangesAsync();
+
+            var status = variant.IsActive ? "activated" : "deactivated";
+            return GeneralResult.Success($"Variant {status} successfully.");
+        }
+
+        public async Task<GeneralResult> DeleteProductVariantAsync(int id)
+        {
+            var variant = await _unitOfWork.ProductVariants.GetByIdAsync(id);
+            if (variant == null)
+                return GeneralResult.NotFound($"Variant with ID {id} not found.");
+
+            _unitOfWork.ProductVariants.Delete(variant);
+            await _unitOfWork.SaveChangesAsync();
+            return GeneralResult.Success("Variant deleted successfully.");
         }
     }
 }

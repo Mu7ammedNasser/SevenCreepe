@@ -23,25 +23,29 @@ namespace SevenCrepee.Application.Servises
             _updateValidator = updateValidator;
         }
 
-        public async Task<GeneralResult<IEnumerable<ExtraDto>>> GetAllAsync()
+        // adminAll = true → returns ALL extras (active + inactive) for admin panel
+        public async Task<GeneralResult<IEnumerable<ExtraDto>>> GetAllAsync(bool adminAll = false)
         {
-            var extras = await _unitOfWork.Extras.GetAllAsync(e => e.IsActive);
+            var extras = adminAll
+                ? await _unitOfWork.Extras.GetAllAsync()
+                : await _unitOfWork.Extras.GetAllAsync(e => e.IsActive);
+
             var extrasDto = extras.Adapt<IEnumerable<ExtraDto>>();
             return GeneralResult<IEnumerable<ExtraDto>>.Success(extrasDto);
         }
 
         public async Task<GeneralResult<ExtraDto>> GetByIdAsync(int id)
         {
-            var extra = await _unitOfWork.Extras.GetAsync(e => e.Id == id && e.IsActive);
+            var extra = await _unitOfWork.Extras.GetAsync(e => e.Id == id);
             if (extra == null)
                 return GeneralResult<ExtraDto>.NotFound();
 
             return GeneralResult<ExtraDto>.Success(extra.Adapt<ExtraDto>());
         }
 
-        public async Task<GeneralResult<ExtraDto>> CreateAsync(CreateExtraDto createExtraDto)
+        public async Task<GeneralResult<ExtraDto>> CreateAsync(CreateExtraDto dto)
         {
-            var validationResult = await _createValidator.ValidateAsync(createExtraDto);
+            var validationResult = await _createValidator.ValidateAsync(dto);
             if (!validationResult.IsValid)
             {
                 var errors = validationResult.ToDictionary().ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
@@ -49,62 +53,69 @@ namespace SevenCrepee.Application.Servises
             }
 
             var isExist = await _unitOfWork.Extras.GetAsync(e =>
-                e.IsActive && (e.NameEn == createExtraDto.NameEn || e.NameAr == createExtraDto.NameAr));
+                e.NameEn == dto.NameEn || e.NameAr == dto.NameAr);
             if (isExist != null)
-                return GeneralResult<ExtraDto>.Failure("Extra already exists.");
+                return GeneralResult<ExtraDto>.Failure("Extra with same name already exists.");
 
-            var extra = createExtraDto.Adapt<Extra>();
+            var extra = dto.Adapt<Extra>();
             extra.IsActive = true;
 
             _unitOfWork.Extras.Add(extra);
-            var result = await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync();
 
-            if (result > 0)
-                return GeneralResult<ExtraDto>.Success(extra.Adapt<ExtraDto>(), "Extra created successfully.");
-
-            return GeneralResult<ExtraDto>.Failure("Failed to create extra.");
+            return GeneralResult<ExtraDto>.Success(extra.Adapt<ExtraDto>(), "Extra created successfully.");
         }
 
-        public async Task<GeneralResult> UpdateAsync(int id, UpdateExtraDto updateExtraDto)
+        public async Task<GeneralResult<ExtraDto>> UpdateAsync(int id, UpdateExtraDto dto)
         {
-            var validationResult = await _updateValidator.ValidateAsync(updateExtraDto);
+            var validationResult = await _updateValidator.ValidateAsync(dto);
             if (!validationResult.IsValid)
             {
                 var errors = validationResult.ToDictionary().ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
-                return GeneralResult.ValidationFailure(errors);
+                return GeneralResult<ExtraDto>.ValidationFailure(errors);
             }
 
-            var existingExtra = await _unitOfWork.Extras.GetByIdAsync(id);
-            if (existingExtra == null || !existingExtra.IsActive)
+            var extra = await _unitOfWork.Extras.GetByIdAsync(id);
+            if (extra == null)
+                return GeneralResult<ExtraDto>.NotFound();
+
+            var conflict = await _unitOfWork.Extras.GetAsync(e =>
+                e.Id != id && (e.NameEn == dto.NameEn || e.NameAr == dto.NameAr));
+            if (conflict != null)
+                return GeneralResult<ExtraDto>.Failure("Extra with same name already exists.");
+
+            extra.NameEn = dto.NameEn;
+            extra.NameAr = dto.NameAr;
+            extra.DescriptionEn = dto.DescriptionEn;
+            extra.DescriptionAr = dto.DescriptionAr;
+            extra.Price = dto.Price;
+
+            await _unitOfWork.SaveChangesAsync();
+            return GeneralResult<ExtraDto>.Success(extra.Adapt<ExtraDto>(), "Extra updated successfully.");
+        }
+
+        public async Task<GeneralResult> ToggleActiveAsync(int id)
+        {
+            var extra = await _unitOfWork.Extras.GetByIdAsync(id);
+            if (extra == null)
                 return GeneralResult.NotFound();
 
-            var isExist = await _unitOfWork.Extras.GetAsync(e =>
-                e.IsActive && e.Id != id && (e.NameEn == updateExtraDto.NameEn || e.NameAr == updateExtraDto.NameAr));
-            if (isExist != null)
-                return GeneralResult.Failure("Extra already exists.");
+            extra.IsActive = !extra.IsActive;
+            await _unitOfWork.SaveChangesAsync();
 
-            updateExtraDto.Adapt(existingExtra);
-            var result = await _unitOfWork.SaveChangesAsync();
-
-            if (result > 0)
-                return GeneralResult.Success("Extra updated successfully.");
-
-            return GeneralResult.Failure("Failed to update extra.");
+            var status = extra.IsActive ? "activated" : "deactivated";
+            return GeneralResult.Success($"Extra {status} successfully.");
         }
 
         public async Task<GeneralResult> DeleteAsync(int id)
         {
             var extra = await _unitOfWork.Extras.GetByIdAsync(id);
-            if (extra == null || !extra.IsActive)
+            if (extra == null)
                 return GeneralResult.NotFound();
 
-            extra.IsActive = false;
-            var result = await _unitOfWork.SaveChangesAsync();
-
-            if (result > 0)
-                return GeneralResult.Success("Extra deleted (deactivated) successfully.");
-
-            return GeneralResult.Failure("Failed to delete (deactivate) extra.");
+            _unitOfWork.Extras.Delete(extra);
+            await _unitOfWork.SaveChangesAsync();
+            return GeneralResult.Success("Extra deleted successfully.");
         }
     }
 }

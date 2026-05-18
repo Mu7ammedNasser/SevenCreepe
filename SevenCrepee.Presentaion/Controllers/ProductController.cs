@@ -24,7 +24,6 @@ namespace SevenCrepee.Presentaion.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            //throw new NotImplementedException();
             var result = await _productService.GetAllProductsAsync();
             return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
@@ -36,7 +35,7 @@ namespace SevenCrepee.Presentaion.Controllers
             return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
 
-        [HttpGet("{id}")]
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
             var result = await _productService.GetProductByIdAsync(id);
@@ -51,7 +50,7 @@ namespace SevenCrepee.Presentaion.Controllers
             return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
 
-        [HttpPut("{id}")]
+        [HttpPut("{id:int}")]
         [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateProductDto dto)
         {
@@ -59,7 +58,16 @@ namespace SevenCrepee.Presentaion.Controllers
             return result.IsSuccess ? Ok(result) : NotFound(result);
         }
 
-        [HttpDelete("{id}")]
+        // Toggle active/inactive (switch behavior)
+        [HttpPatch("{id:int}/toggle")]
+        [Authorize(Roles = RoleConstants.Admin)]
+        public async Task<IActionResult> ToggleActive(int id)
+        {
+            var result = await _productService.ToggleActiveAsync(id);
+            return result.IsSuccess ? Ok(result) : NotFound(result);
+        }
+
+        [HttpDelete("{id:int}")]
         [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> Delete(int id)
         {
@@ -67,7 +75,7 @@ namespace SevenCrepee.Presentaion.Controllers
             return result.IsSuccess ? Ok(result) : NotFound(result);
         }
 
-        [HttpPost("{id}/image")]
+        [HttpPost("{id:int}/image")]
         [Authorize(Roles = RoleConstants.Admin)]
         public async Task<IActionResult> UpdateImage(int id, [FromForm] UploadFileRequest request)
         {

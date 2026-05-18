@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,5 +14,6 @@ namespace SevenCrepee.Application.DTOs
         public string? DescriptionAr { get; set; }
         public int Price { get; set; }
         public bool IsActive { get; set; }
+        public int ProductId { get; set; }
     }
 }

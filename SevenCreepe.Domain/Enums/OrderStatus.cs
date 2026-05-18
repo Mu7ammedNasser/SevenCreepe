@@ -1,4 +1,4 @@
-﻿namespace SevenCreepe.Domain
+namespace SevenCreepe.Domain
 {
     public enum OrderStatus
     {
@@ -7,5 +7,6 @@
         Ready,
         Shipped,
         Delivered,
+        Cancelled
     }
 }

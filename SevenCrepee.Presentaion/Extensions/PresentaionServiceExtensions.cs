@@ -37,6 +37,18 @@ namespace SevenCrepee.Presentaion.Extensions
                 });
             });
 
+            services.AddCors(options =>
+            {
+                options.AddPolicy("SignalRPolicy", policy =>
+                {
+                    policy
+                        .WithOrigins("https://resto-vue-board.lovable.app")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .AllowCredentials(); // required for SignalR
+                });
+            });
+
             return services;
         }
     }

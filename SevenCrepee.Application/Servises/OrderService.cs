@@ -30,7 +30,7 @@ namespace SevenCrepee.Application.Servises
         }
 
 
-        public async Task<GeneralResult<string>> PlaceOrderAsync(string userId,PlaceOrderDto dto)
+        public async Task<GeneralResult<string>> PlaceOrderAsync(string userId, PlaceOrderDto dto)
         {
             try
             {
@@ -44,7 +44,6 @@ namespace SevenCrepee.Application.Servises
                 var area = await _unitOfWork.Areas.GetByIdAsync(dto.AreaId);
                 if (area == null || !area.IsActive)
                     return await FailAndRollbackAsync("Selected delivery area is invalid or inactive.");
-
 
                 var (subtotal, totalAmount) =
                     _pricingService.CalculateOrderTotals(cart.CartItems, area.ShippingPrice);
@@ -60,26 +59,40 @@ namespace SevenCrepee.Application.Servises
                 _unitOfWork.OrderItems.AddRange(orderItems);
                 await _unitOfWork.SaveChangesAsync();
 
-
                 var orderItemExtras = _mappingService.MapCartItemExtrasToOrderItemExtras(
                     cart.CartItems, orderItems);
 
                 if (orderItemExtras.Count > 0)
-                {
                     _unitOfWork.OrderItemExtras.AddRange(orderItemExtras);
-                }
+
                 await _unitOfWork.SaveChangesAsync();
 
+                // Cash orders: bypass payment gateway — confirm immediately
+                if (dto.PaymentMethod == PaymentMethod.cash)
+                {
+                    // Clear the cart
+                    var cashCart = await _unitOfWork.Carts.GetCartWithItemsAsync(userId);
+                    if (cashCart?.CartItems?.Count > 0)
+                        _unitOfWork.CartItems.DeleteRange(cashCart.CartItems);
+
+                    await _unitOfWork.SaveChangesAsync();
+                    await _unitOfWork.CommitTransactionAsync();
+
+                    return GeneralResult<string>.Success(
+                        order.Id.ToString(),
+                        "Order placed successfully. You will pay on delivery.");
+                }
+
+                // Online orders: create payment session
                 var paymentResult = await _paymentService.ChargeAsync(userId, totalAmount, order.Id.ToString());
                 if (!paymentResult.IsSuccess)
                     return await FailAndRollbackAsync(paymentResult.Message);
 
-                await _unitOfWork.SaveChangesAsync();
-
-
                 await _unitOfWork.CommitTransactionAsync();
 
-                return GeneralResult<string>.Success(paymentResult.PaymentUrl, "Order placed successfully. Please redirect to payment.");
+                return GeneralResult<string>.Success(
+                    paymentResult.PaymentUrl,
+                    "Order placed successfully. Please redirect to payment.");
             }
             catch (Exception ex)
             {
@@ -89,11 +102,20 @@ namespace SevenCrepee.Application.Servises
             }
         }
 
-        public async Task<GeneralResult<IEnumerable<OrderResponseDto>>> GetAllOrdersAsync()
+        public async Task<GeneralResult<IEnumerable<OrderResponseDto>>> GetAllOrdersAsync(OrderStatus? status = null)
         {
-          
-                var orders = await _unitOfWork.Orders.GetAllAsync();
-                var orderDtos = orders.Select(o => new OrderResponseDto
+            // Business rule:
+            //   • Cash orders  → visible immediately (CashOnDelivery status)
+            //   • Online orders → visible ONLY after payment is confirmed (Paid)
+            System.Linq.Expressions.Expression<System.Func<Order, bool>> filter = o =>
+                (o.PaymentMethod == PaymentMethod.cash || o.PaymentStatus == PaymentStatus.Paid) &&
+                (!status.HasValue || o.Status == status.Value);
+
+            var orders = await _unitOfWork.Orders.GetAllAsync(filter);
+
+            var orderDtos = orders
+                .OrderByDescending(o => o.CreatedAt)
+                .Select(o => new OrderResponseDto
                 {
                     Id = o.Id,
                     UserId = o.UserId,
@@ -106,11 +128,11 @@ namespace SevenCrepee.Application.Servises
                     ShippingAddress = o.ShippingAddress,
                     CustomerName = o.CustomerName,
                     PhoneNumber = o.PhoneNumber,
-                    AreaId = o.AreaId
+                    AreaId = o.AreaId,
+                    CreatedAt = o.CreatedAt
                 });
 
-                return GeneralResult<IEnumerable<OrderResponseDto>>.Success(orderDtos, "Orders retrieved successfully");
-           
+            return GeneralResult<IEnumerable<OrderResponseDto>>.Success(orderDtos, "Orders retrieved successfully");
         }
 
         public async Task<GeneralResult<OrderDetailsDto>> GetOrderDetailsAsync(int orderId)
@@ -133,6 +155,7 @@ namespace SevenCrepee.Application.Servises
                 CustomerName = order.CustomerName,
                 PhoneNumber = order.PhoneNumber,
                 AreaId = order.AreaId,
+                CreatedAt = order.CreatedAt,
                 AreaNameEn = order.Area?.NameEn ?? string.Empty,
                 AreaNameAr = order.Area?.NameAr ?? string.Empty,
                 Items = order.OrderItems.Select(oi => new OrderItemDto
@@ -159,6 +182,18 @@ namespace SevenCrepee.Application.Servises
             return GeneralResult<OrderDetailsDto>.Success(orderDetailsDto, "Order details retrieved successfully");
         }
 
+        public async Task<GeneralResult> UpdateOrderStatusAsync(int orderId, OrderStatus status)
+        {
+            var order = await _unitOfWork.Orders.GetByIdAsync(orderId);
+            if (order == null)
+                return GeneralResult.NotFound($"Order with ID {orderId} not found");
+
+            order.Status = status;
+            await _unitOfWork.SaveChangesAsync();
+
+            return GeneralResult.Success("Order status updated successfully");
+        }
+
         #region  Private Helpers 
 
 
@@ -175,15 +210,21 @@ namespace SevenCrepee.Application.Servises
             decimal shippingPrice,
             decimal totalAmount)
         {
+            // Cash orders get CashOnDelivery status immediately;
+            // Online orders start as Pending until the webhook confirms payment.
+            var paymentStatus = dto.PaymentMethod == PaymentMethod.cash
+                ? PaymentStatus.CashOnDelivery
+                : PaymentStatus.Pending;
+
             return new Order
             {
                 UserId = userId,
                 Status = OrderStatus.Pending,
-                Subtotal = subtotal, // Price of items only
-                ShippingPrice = shippingPrice, // Area-based shipping fee
-                TotalAmount = totalAmount, // subtotal + shipping
+                Subtotal = subtotal,
+                ShippingPrice = shippingPrice,
+                TotalAmount = totalAmount,
                 PaymentMethod = dto.PaymentMethod,
-                PaymentStatus = PaymentStatus.Pending,
+                PaymentStatus = paymentStatus,
                 AreaId = dto.AreaId,
                 CustomerName = dto.CustomerName,
                 PhoneNumber = dto.PhoneNumber,
