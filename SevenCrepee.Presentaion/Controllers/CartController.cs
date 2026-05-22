@@ -22,6 +22,8 @@ namespace SevenCrepee.Presentaion.Controllers
         [HttpGet]
         public async Task<IActionResult> GetCart()
         {
+
+          
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (string.IsNullOrWhiteSpace(userId))
             {

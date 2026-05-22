@@ -211,8 +211,8 @@ namespace SevenCreppe.Infrastructure.Services
 
             _logger.LogInformation("Reset Password {Token}", code);
 
-            var origin = _httpContextAccessor.HttpContext?.Request.Headers.Origin; // will be change to frontend url
-            var actionUrl = $"{origin}/change-password?Email={user.Email}&code={code}"; // Will be change to frontend url
+            var origin = _httpContextAccessor.HttpContext?.Request.Headers.Origin;
+            var actionUrl = $"{origin}/reset-password?email={Uri.EscapeDataString(user.Email!)}&token={Uri.EscapeDataString(code)}";
 
             var forgetPassEmailBody = $"""
                 <p>Hello {user.FirstName},</p>
