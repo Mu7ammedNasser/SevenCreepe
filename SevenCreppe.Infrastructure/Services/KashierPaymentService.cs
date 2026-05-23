@@ -54,9 +54,9 @@ public class KashierPaymentService : IKashierPaymentService
             //merchantRedirect = "https://example.com/redirect",
             //merchantRedirect = "http://localhost:8080/",
             //merchantRedirect = "https://www.youtube.com/",
+
             merchantRedirect = "https://7crepee.vercel.app/",
                                 
-
             display = "en",
             type = "one-time",
             allowedMethods = "card,wallet",
