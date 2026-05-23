@@ -71,7 +71,8 @@ namespace SevenCreppe.Infrastructure.Services
                 return GeneralResult.NotFound("User not found.");
             }
 
-            var result = await _userManager.ConfirmEmailAsync(user, confirmEmailDto.Token);
+            var decodedToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(confirmEmailDto.Token));
+            var result = await _userManager.ConfirmEmailAsync(user, decodedToken);
             if (result.Succeeded)
             {
                 return GeneralResult.Success("Email confirmed successfully.");
@@ -164,6 +165,7 @@ namespace SevenCreppe.Infrastructure.Services
             }
 
             var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
             var baseUrl = _configuration["App:BaseUrl"];
             var confirmationLink =
                 $"{baseUrl}/api/auth/confirm-email?UserId={Uri.EscapeDataString(user.Id)}&Token={Uri.EscapeDataString(token)}";
