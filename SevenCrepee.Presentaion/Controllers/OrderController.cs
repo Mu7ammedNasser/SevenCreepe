@@ -74,7 +74,7 @@ namespace SevenCrepee.Presentaion.Controllers
         }
 
         [HttpGet("admin/orders/{orderId}")]
-        [Authorize(Roles = RoleConstants.Admin)]
+        [Authorize]
         public async Task<IActionResult> GetOrderDetails(int orderId)
         {
             var result = await _orderService.GetOrderDetailsAsync(orderId);
