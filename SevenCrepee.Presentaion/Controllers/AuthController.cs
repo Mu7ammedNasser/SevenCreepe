@@ -23,7 +23,7 @@ namespace SevenCrepee.Presentaion.Controllers
 
             if (result.IsSuccess)
             {
-                return Ok(result);
+                return Redirect("https://7crepee.vercel.app/login");
             }
 
             return BadRequest(result);
