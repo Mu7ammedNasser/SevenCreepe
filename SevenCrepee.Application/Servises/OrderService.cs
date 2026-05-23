@@ -194,6 +194,34 @@ namespace SevenCrepee.Application.Servises
             return GeneralResult.Success("Order status updated successfully");
         }
 
+        // addd method to get all orders for a specific user will add userid from identity in controller and pass it to service then filter by user id in reposito
+        public async Task<GeneralResult<IEnumerable<OrderResponseDto>>> GetUserOrdersAsync(string userId, OrderStatus? status = null)
+        {
+            var orders = await _unitOfWork.Orders.GetUserOrdersAsync(userId, status);
+
+            var orderDtos = orders
+                .Select(o => new OrderResponseDto
+                {
+                    Id = o.Id,
+                    UserId = o.UserId,
+                    Status = o.Status.ToString(),
+                    Subtotal = o.Subtotal,
+                    ShippingPrice = o.ShippingPrice,
+                    TotalAmount = o.TotalAmount,
+                    PaymentMethod = o.PaymentMethod.ToString(),
+                    PaymentStatus = o.PaymentStatus.ToString(),
+                    ShippingAddress = o.ShippingAddress,
+                    CustomerName = o.CustomerName,
+                    PhoneNumber = o.PhoneNumber,
+                    AreaId = o.AreaId,
+                    Address = o.ShippingAddress,
+                    CreatedAt = o.CreatedAt
+                });
+
+            return GeneralResult<IEnumerable<OrderResponseDto>>.Success(orderDtos, "User orders retrieved successfully");
+
+        }
+
         #region  Private Helpers 
 
 

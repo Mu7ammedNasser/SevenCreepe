@@ -90,5 +90,17 @@ namespace SevenCrepee.Presentaion.Controllers
             if (!result.IsSuccess) return BadRequest(result);
             return Ok(result);
         }
+
+        [HttpGet("user/orders")]
+        [Authorize(Roles = RoleConstants.Customer)]
+        public async Task<IActionResult> GetUserOrders([FromQuery] SevenCreepe.Domain.OrderStatus? status)
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrWhiteSpace(userId))
+                return Unauthorized();
+            var result = await _orderService.GetUserOrdersAsync(userId, status);
+            if (!result.IsSuccess) return BadRequest(result);
+            return Ok(result);
+        }
     }
 }

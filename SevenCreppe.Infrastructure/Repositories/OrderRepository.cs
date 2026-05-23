@@ -1,8 +1,7 @@
+using Microsoft.EntityFrameworkCore;
 using SevenCreepe.Domain;
 using SevenCreepe.Domain.Repositories;
 using SevenCreppe.Infrastructure.Persistence.Context;
-using Microsoft.EntityFrameworkCore;
-using System.Threading.Tasks;
 
 namespace SevenCreppe.Infrastructure.Repositories
 {
@@ -27,5 +26,28 @@ namespace SevenCreppe.Infrastructure.Repositories
                 .AsNoTracking()
                 .FirstOrDefaultAsync(o => o.Id == orderId);
         }
+
+        public async Task<IEnumerable<Order>> GetUserOrdersAsync(
+             string userId,
+             OrderStatus? status = null)
+        {
+            return await _context.Set<Order>()
+                .Include(o => o.Area)
+                .Include(o => o.OrderItems)
+                    .ThenInclude(oi => oi.Product)
+                .Include(o => o.OrderItems)
+                    .ThenInclude(oi => oi.Variant)
+                .AsSplitQuery() // this `AsSplitQuery` is important to avoid cartesian explosion when including multiple collections
+                .AsNoTracking()
+                .Where(o =>
+                    o.UserId == userId &&
+                    (o.PaymentMethod == PaymentMethod.cash ||
+                     o.PaymentStatus == PaymentStatus.Paid) &&
+                    (!status.HasValue || o.Status == status.Value))
+                .OrderByDescending(o => o.CreatedAt)
+                .ToListAsync();
+        }
+
+
     }
 }
