@@ -42,7 +42,7 @@ namespace SevenCrepee.Application
                     return GeneralResult<CartDto>.Failure("Product variant not found, inactive, or does not belong to the specified product.");
             }
 
-            var cart = await _unitOfWork.Carts.GetCartByUserIdAsync(userId);
+            var cart = await _unitOfWork.Carts.GetCartWithItemsAsync(userId);
             if (cart == null)
             {
                 cart = new Cart
