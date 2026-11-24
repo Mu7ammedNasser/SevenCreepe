@@ -1,7 +1,7 @@
 # SevenCreepe
 # E-Commerce APIs
 
-A backend solution for an E-Commerce application built with **.NET 9**, implementing an N-Tier architecture for clean separation of concerns, scalability, and maintainability.
+A backend solution for an E-Commerce application built with **.NET 9**, implementing an clean architecture for clean separation of concerns, scalability, and maintainability.
 
 ## 🏗️ Architecture & Project Structure
 
