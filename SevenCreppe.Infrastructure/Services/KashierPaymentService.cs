@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SevenCreppe.Infrastructure.Options;
@@ -46,7 +46,7 @@ public class KashierPaymentService : IKashierPaymentService
         var requestPayload = new
         {
             merchantId = _options.MerchantCode,
-            amount = amount.ToString("F2"),
+            amount = amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture),
             currency = Currency,
             order = merchantOrderId,
             paymentType = "credit",
@@ -90,7 +90,8 @@ public class KashierPaymentService : IKashierPaymentService
                 "Kashier payment failed. Status: {StatusCode}. Response: {ResponseBody}",
                 response.StatusCode,
                 responseBody);
-            return new PaymentResult { IsSuccess = false, Message = "Payment failed." };
+            // TEMP: expose Kashier's real error to diagnose production issue. Revert to "Payment failed." after fixing.
+            return new PaymentResult { IsSuccess = false, Message = $"Payment failed. Kashier {(int)response.StatusCode}: {responseBody}" };
         }
 
         // Read the success response to get the session details (like the payment URL)
