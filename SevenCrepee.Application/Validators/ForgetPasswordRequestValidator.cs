@@ -8,8 +8,8 @@ namespace SevenCrepee.Application.Validators
         public ForgetPasswordRequestValidator()
         {
             RuleFor(x => x.Email)
-                .NotEmpty()
-                .EmailAddress();
+                .NotEmpty().WithMessage("Email is required.")
+                .EmailAddress().WithMessage("Invalid email format.");
         }
     }
 }

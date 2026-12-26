@@ -8,6 +8,7 @@ using SevenCrepee.Application;
 using SevenCrepee.Application.Abstraction;
 using SevenCrepee.Application.Constants;
 using SevenCrepee.Application.DTOs;
+using System.Net;
 using System.Text;
 
 namespace SevenCreppe.Infrastructure.Services
@@ -195,6 +196,8 @@ namespace SevenCreppe.Infrastructure.Services
 
         public async Task<GeneralResult> ForgetPasswordAsync(ForgetPasswordRequest forgetPasswordRequest)
         {
+            const string genericSuccessMessage = "If your email is registered, you will receive a password reset link.";
+
             var validationResult = await _forgetPasswordValidator.ValidateAsync(forgetPasswordRequest);
             if (!validationResult.IsValid)
             {
@@ -202,37 +205,51 @@ namespace SevenCreppe.Infrastructure.Services
                 return GeneralResult.ValidationFailure(errors);
             }
 
-            var user = await _userManager.FindByEmailAsync(forgetPasswordRequest.Email);
+            var email = forgetPasswordRequest.Email.Trim();
+            var user = await _userManager.FindByEmailAsync(email);
             if (user == null)
             {
-                return GeneralResult.Success("If your email is registered, you will receive an OTP code.");
+                return GeneralResult.Success(genericSuccessMessage);
             }
 
-            var code = await _userManager.GeneratePasswordResetTokenAsync(user);
-            code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+            var rawToken = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(rawToken));
 
-            _logger.LogInformation("Reset Password {Token}", code);
+            var frontendBaseUrl = ResolveFrontendBaseUrl();
+            var resetLink =
+                $"{frontendBaseUrl}/reset-password?email={Uri.EscapeDataString(user.Email!)}&token={Uri.EscapeDataString(encodedToken)}";
 
-            var origin = _httpContextAccessor.HttpContext?.Request.Headers.Origin;
-            var actionUrl = $"{origin}/reset-password?email={Uri.EscapeDataString(user.Email!)}&token={Uri.EscapeDataString(code)}";
+            _logger.LogInformation("Password reset link generated for user {UserId}.", user.Id);
 
+            var safeFirstName = WebUtility.HtmlEncode(user.FirstName);
             var forgetPassEmailBody = $"""
-                <p>Hello {user.FirstName},</p>
-                <p>You requested a password reset. Please click the link below to reset your password:</p>
-                <p><a href="{actionUrl}">Reset Password</a></p>
-                <p>If you did not request this, please ignore this email.</p>
+                <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; color: #1f2937; line-height: 1.6;">
+                    <h2 style="margin-bottom: 12px;">Reset your password</h2>
+                    <p>Hello {safeFirstName},</p>
+                    <p>We received a request to reset your 7Crepee account password. Click the button below to choose a new password:</p>
+                    <p style="margin: 24px 0;">
+                        <a href="{resetLink}" style="display: inline-block; padding: 12px 24px; background-color: #d97706; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600;">
+                            Reset Password
+                        </a>
+                    </p>
+                    <p style="font-size: 13px; color: #6b7280;">If the button does not work, copy and paste this link into your browser:</p>
+                    <p style="font-size: 13px; word-break: break-all;"><a href="{resetLink}">{resetLink}</a></p>
+                    <p style="font-size: 13px; color: #6b7280;">If you did not request a password reset, you can safely ignore this email.</p>
+                </div>
                 """;
 
             await _emailSender.SendAsync(
                 user.Email!,
-                "7-Creepe",
+                "Reset your password - 7Crepee",
                 forgetPassEmailBody);
 
-            return GeneralResult.Success("If your email is registered, you will receive an OTP code.");
+            return GeneralResult.Success(genericSuccessMessage);
         }
 
         public async Task<GeneralResult> ResetPasswordAsync(ResetPasswordRequest resetPasswordRequest)
         {
+            const string invalidOrExpiredMessage = "The password reset link is invalid or has expired. Please request a new one.";
+
             var validationResult = await _resetPasswordValidator.ValidateAsync(resetPasswordRequest);
             if (!validationResult.IsValid)
             {
@@ -240,21 +257,79 @@ namespace SevenCreppe.Infrastructure.Services
                 return GeneralResult.ValidationFailure(errors);
             }
 
-            var user = await _userManager.FindByEmailAsync(resetPasswordRequest.Email);
+            var email = resetPasswordRequest.Email.Trim();
+            var user = await _userManager.FindByEmailAsync(email);
             if (user == null)
             {
-                return GeneralResult.Failure("Invalid email or code.");
+                return GeneralResult.Failure(invalidOrExpiredMessage);
             }
 
-            var decodedCode = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(resetPasswordRequest.Code));
-            var result = await _userManager.ResetPasswordAsync(user, decodedCode, resetPasswordRequest.NewPassword);
+            string decodedToken;
+            try
+            {
+                var tokenBytes = WebEncoders.Base64UrlDecode(resetPasswordRequest.EffectiveToken.Trim());
+                decodedToken = Encoding.UTF8.GetString(tokenBytes);
+            }
+            catch (FormatException)
+            {
+                _logger.LogWarning("Malformed password reset token submitted for user {UserId}.", user.Id);
+                return GeneralResult.Failure(invalidOrExpiredMessage);
+            }
+            catch (ArgumentException)
+            {
+                _logger.LogWarning("Invalid password reset token submitted for user {UserId}.", user.Id);
+                return GeneralResult.Failure(invalidOrExpiredMessage);
+            }
+
+            var result = await _userManager.ResetPasswordAsync(user, decodedToken, resetPasswordRequest.NewPassword);
             if (!result.Succeeded)
             {
-                var message = string.Join(", ", result.Errors.Select(e => e.Description));
-                return GeneralResult.Failure($"Password reset failed: {message}");
+                if (result.Errors.Any(e => string.Equals(e.Code, "InvalidToken", StringComparison.OrdinalIgnoreCase)))
+                {
+                    _logger.LogWarning("Invalid, expired, or already-used password reset token for user {UserId}.", user.Id);
+                    return GeneralResult.Failure(invalidOrExpiredMessage);
+                }
+
+                var passwordErrors = result.Errors
+                    .Select(e => e.Description)
+                    .Where(d => !string.IsNullOrWhiteSpace(d))
+                    .ToArray();
+
+                if (passwordErrors.Length > 0)
+                {
+                    return GeneralResult.ValidationFailure(
+                        new Dictionary<string, string[]> { ["NewPassword"] = passwordErrors },
+                        string.Join(" ", passwordErrors));
+                }
+
+                return GeneralResult.Failure(invalidOrExpiredMessage);
             }
 
+            _logger.LogInformation("Password reset completed for user {UserId}.", user.Id);
             return GeneralResult.Success("Password has been reset successfully.");
+        }
+
+        private string ResolveFrontendBaseUrl()
+        {
+            var configuredFrontendUrl = _configuration["App:FrontendUrl"]?.Trim().TrimEnd('/');
+            var allowedOrigins = _configuration.GetSection("App:AllowedFrontendOrigins").Get<string[]>()
+                ?? Array.Empty<string>();
+
+            var requestOrigin = _httpContextAccessor.HttpContext?.Request.Headers.Origin.FirstOrDefault()?.Trim().TrimEnd('/');
+            if (!string.IsNullOrWhiteSpace(requestOrigin) &&
+                Uri.TryCreate(requestOrigin, UriKind.Absolute, out _) &&
+                allowedOrigins.Any(origin => string.Equals(origin?.Trim().TrimEnd('/'), requestOrigin, StringComparison.OrdinalIgnoreCase)))
+            {
+                return requestOrigin;
+            }
+
+            if (!string.IsNullOrWhiteSpace(configuredFrontendUrl) &&
+                Uri.TryCreate(configuredFrontendUrl, UriKind.Absolute, out _))
+            {
+                return configuredFrontendUrl;
+            }
+
+            throw new InvalidOperationException("Frontend URL is not configured. Set App:FrontendUrl in configuration.");
         }
 
         public async Task ForceResetPass()
